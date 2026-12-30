@@ -26,11 +26,12 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
   3. Author skin/tokens.css + skin/overrides.css + skin/icons.js + clock_faces.json + assets/
        │
        ▼
-  4. scripts/lint_and_preview.py ──► Static Audit + Dual Contact Sheets:
-       │                              • preview/preview_6pages.png  (6 core UI screens)
-       │                              • preview/preview_4clocks.png (4 custom watchfaces @ 10:10:36)
+  4. scripts/lint_and_preview.py ──► Static Audit + Triple Contact Sheets:
+       │                              • preview/preview_6pages.png    (6 core UI screens)
+       │                              • preview/preview_knob_muyu.png (Volume Knob + Muyu Rest/Hit)
+       │                              • preview/preview_4clocks.png   (4 custom watchfaces @ 10:10:36)
        ▼
-  5. Multimodal Visual Self-Critique Loop (inspect both contact sheets -> fix -> re-lint)
+  5. Multimodal Visual Self-Critique Loop (inspect all 3 contact sheets -> fix -> re-lint)
        │
        ▼
   6. HubThemeStudio.exe ──► <slug>_480.theme + <slug>_540.theme ──► 18-Page/4-Clock Sim & USB Flash
@@ -40,8 +41,8 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
 
 - **Cross-Agent Compatible**: Follows the open [agentskills.io](https://agentskills.io) specification and works seamlessly in **Claude Code**, **Cursor**, **OpenAI Codex**, **Antigravity**, **Gemini CLI**, and **OpenCode**.
 - **Full 4-Slot Freeform Watchfaces (`WFCE v1` + `CLPK`)**: Configure up to 4 independent watchface slots (`0x6C..0x6F`) in `clock_faces.json` with 7 declarative widgets, 15 live data sources, vector analog hands, auto-baked bitmap digits, gradients, and custom picker titles (`0x70 THUMBS`) — or mix in factory interactive Cat / 3D Flip faces.
-- **Self-Contained Starter & Zero-Dependency Tooling**: Includes the decoupled `v62-starter` runtime (`window.BEAST_SKIN` including `clockRoundMarkup`) plus Python 3.9+ stdlib-only scaffolding (`init_theme.py`) and browser-backed dual contact-sheet preview/linter (`lint_and_preview.py`).
-- **Anti-AI-Slop Quality Gate**: Requires an explicit Design Concept Card before writing CSS and mandates visual self-critique passes on both `preview/preview_6pages.png` and `preview/preview_4clocks.png`.
+- **Self-Contained Starter & Zero-Dependency Tooling**: Includes the decoupled `v62-starter` runtime (`window.BEAST_SKIN` including `clockRoundMarkup`, `knobCapMarkup`, `knobIndicatorMarkup`, and 3-frame `muyuFrame`) plus Python 3.9+ stdlib-only scaffolding (`init_theme.py`) and browser-backed triple contact-sheet preview/linter (`lint_and_preview.py`).
+- **Anti-AI-Slop Quality Gate**: Requires an explicit Design Concept Card before writing CSS and mandates visual self-critique passes on `preview/preview_6pages.png`, `preview/preview_knob_muyu.png`, and `preview/preview_4clocks.png`.
 - **Hardware-Grounded Reference Docs**: Progressive-disclosure guides capture the exact `HubThemeStudio.exe` DOM selectors, **`3.375 MiB`** Flash slot limit, `1,408 KiB` SDRAM Arena math, **`113`** logical asset slots (`0x00..0x70`), 12 XIP `lv_binfont` font slots, full `WFCE v1` watchface reference, and palettes distilled from all 10 official WLKB themes.
 
 ---
@@ -78,7 +79,7 @@ For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command gl
 ### Prerequisites
 
 - **Python 3.9+** (100% standard library — zero pip packages required for scaffolding, static linting, or CDP contact-sheet stitching).
-- **Local Chromium Browser** (Microsoft Edge pre-installed on Windows, or Google Chrome) for rendering `preview_6pages.png` and `preview_4clocks.png`.
+- **Local Chromium Browser** (Microsoft Edge pre-installed on Windows, or Google Chrome) for rendering `preview_6pages.png`, `preview_knob_muyu.png`, and `preview_4clocks.png`.
 - **`HubThemeStudio.exe`** (all-in-one WLKB desktop workbench: theme compiler + 18-page & 4-clock interactive simulator + one-click USB flasher).
 
 ---
@@ -93,7 +94,7 @@ For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command gl
    # Scaffold a new Format-A theme (includes starter 4-slot clock_faces.json)
    python scripts/init_theme.py --slug braun-putty --name "Braun Putty" --out ./my-themes --mode light
 
-   # Run offline static lint + headless Chromium 6-page & 4-clock previews
+   # Run offline static lint + headless Chromium 6-page, knob/muyu & 4-clock previews
    python scripts/lint_and_preview.py ./my-themes/BEAST-HUB-V6.2-braun-putty
    ```
 
@@ -114,14 +115,15 @@ BEAST-HUB-V6.2-<slug>/
 ├── clock_faces.json              # Optional 4-slot freeform watchface spec (beast-hub-clock-faces/v1)
 ├── preview/
 │   ├── preview_6pages.png        # 6-page UI contact sheet for visual QA
+│   ├── preview_knob_muyu.png     # 3-tile Volume Knob + Muyu (Rest / Hit) alignment contact sheet
 │   └── preview_4clocks.png       # 2x2 4-watchface contact sheet (@ 10:10:36) when clock_faces.json exists
 └── BEAST-HUB-V6.2/
     ├── index.html                # <html data-look="<slug>">
     ├── app.js / styles.css / i18n.js / ...   (FROZEN core runtime — do not edit)
     ├── skin/
     │   ├── tokens.css            # Semantic CSS variables (colors, radii, borders, fonts)
-    │   ├── overrides.css         # Page-scoped textures, bevels, shadows, float nav, hero
-    │   └── icons.js              # window.BEAST_SKIN hook (SVG icons, heroMarkup, albumArt, clockRoundMarkup)
+    │   ├── overrides.css         # Page-scoped textures, bevels, shadows, float nav, hero, knob/muyu
+    │   └── icons.js              # window.BEAST_SKIN hooks (icons, hero, album, clock, knob, muyu)
     └── assets/                   # Local .svg/.png artwork & optional .ttf/.otf fonts (100% offline)
 ```
 
@@ -137,6 +139,12 @@ BEAST-HUB-V6.2-<slug>/
   "description": "Industrial matte-putty hardware aesthetic with signal orange accents.",
   "entry": "BEAST-HUB-V6.2/index.html",
   "clock_faces": "clock_faces.json",
+  "muyu": {
+    "rest": "",
+    "swing": "",
+    "hit": "",
+    "bg": ""
+  },
   "fonts": {
     "cjk": "",
     "ascii": ""
@@ -152,6 +160,8 @@ BEAST-HUB-V6.2-<slug>/
   }
 }
 ```
+
+> **Note**: The `"muyu"` object in `theme.json` is optional. Omit it (or leave entries empty) to use inline 3-frame SVGs via `window.BEAST_SKIN.muyuFrame()`, convention files in `assets/muyu/{rest,swing,hit}.{png,svg}`, or the factory 6-stage wooden fish.
 
 ---
 
@@ -193,7 +203,7 @@ wlkb-beast80-hub-skills/
 │       │   └── v62-starter/            # Clean, decoupled BEAST-HUB-V6.2 Format-A starter template
 │       └── scripts/
 │           ├── init_theme.py           # Zero-dependency Format-A theme & clock_faces.json scaffolder
-│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page & 4-clock preview generator
+│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page, knob/muyu & 4-clock preview generator
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md

@@ -11,7 +11,7 @@ Creates:
         ├── skin/
         │   ├── tokens.css      (semantic palette & geometry tokens)
         │   ├── overrides.css   (custom layout, borders, textures, nav)
-        │   └── icons.js        (window.BEAST_SKIN SVG icons, hero & clockRoundMarkup hooks)
+        │   └── icons.js        (window.BEAST_SKIN SVG icons, hero, clock, knob & muyu hooks)
         └── assets/             (local images & optional .ttf/.otf fonts)
 
 Zero third-party dependencies (Python 3.9+ stdlib only).
@@ -741,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
     print("Next steps:")
     print("  1. Customize skin/tokens.css, skin/overrides.css, skin/icons.js, and clock_faces.json")
     print(
-        f'  2. Lint & render previews (6 UI pages + 4 watchfaces): '
+        f'  2. Lint & render previews (6 UI pages + knob/muyu + 4 watchfaces): '
         f'python "{script_dir / "lint_and_preview.py"}" "{theme_root}"'
     )
     return 0

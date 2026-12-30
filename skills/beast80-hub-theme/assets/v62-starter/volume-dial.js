@@ -5,11 +5,16 @@ const VolumeDial = (() => {
   const angle = n => A0 + STEP * n;
   const bounded = n => Math.min(N, Math.max(0, Math.round(n)));
   function markup(n, pager) {
+    const capRaw = window.BEAST_SKIN?.knobCapMarkup?.();
+    const cap = typeof capRaw === 'string' ? capRaw.trim() : '';
+    const indRaw = window.BEAST_SKIN?.knobIndicatorMarkup?.();
+    const ind = typeof indRaw === 'string' ? indRaw.trim() : '';
+    const indClass = ind ? 'u463-ind custom-ind' : 'u463-ind';
     return '<div class="ux u463">' +
       '<button class="full-exit" data-back aria-label="退出全屏">‹</button>' +
       '<div class="u463-dial" role="slider" tabindex="0" aria-label="电脑音量旋钮" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'" aria-valuetext="'+n+'%">' +
       '<i class="u463-well"></i><div class="u463-kb" style="--u463-ang:'+angle(n)+'deg">' +
-      '<i class="u463-kn"></i><i class="u463-lt"></i><i class="u463-cap"></i><i class="u463-ind"></i></div></div>' +
+      '<i class="u463-kn"></i><i class="u463-lt"></i><i class="u463-cap">'+cap+'</i><i class="'+indClass+'">'+ind+'</i></div></div>' +
       (pager || '')+'</div>';
   }
 

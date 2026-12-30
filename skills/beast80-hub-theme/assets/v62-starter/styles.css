@@ -246,10 +246,14 @@
 .muyu-total{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;letter-spacing:1px;color:#8c7f97}
 .muyu-total strong{font-size:36px;line-height:1.2;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:#79618d;max-width:100%;overflow-wrap:anywhere}
 .muyu-paused{position:absolute;right:0;bottom:8px;font-size:10px;letter-spacing:0;background:#f2eff6;padding:4px 8px;border-radius:20px}
-.screen .muyu-character{padding:0;border:0;background:#fff;width:100%;height:100%;min-height:0;position:relative;cursor:pointer;touch-action:manipulation;opacity:1!important;overflow:visible}
+.screen .muyu-character{padding:0;border:0;background:#fff;width:100%;height:100%;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;opacity:1!important;overflow:visible}
 .muyu-frames{height:100%;aspect-ratio:1;display:block;position:relative;margin:auto;pointer-events:none}
-.muyu-frames img{height:100%;width:100%;object-fit:contain;position:absolute;inset:0;user-select:none;pointer-events:none}
-.muyu-frames img:not(:first-child){opacity:0}
+.muyu-frames[data-custom-muyu="1"]{width:min(100%,260px);height:min(100%,220px);aspect-ratio:auto}
+.muyu-frames>*{height:100%;width:100%;position:absolute;inset:0;user-select:none;pointer-events:none}
+.muyu-frames>*:not(:first-child){opacity:0}
+.muyu-frames .muyu-frame{display:flex;align-items:center;justify-content:center}
+.muyu-frames .muyu-frame>svg,.muyu-frames .muyu-frame>img{width:100%;height:100%;object-fit:contain;display:block}
+.muyu-frames img{object-fit:contain}
 .muyu-float-layer{position:absolute;inset:0;pointer-events:none}.merit-float{position:absolute;left:76%;top:22%;white-space:nowrap;font-size:18px;font-weight:650;color:#a180b9;text-shadow:0 1px 2px #fff,0 0 10px #fff}
 .muyu-hint{margin:0;text-align:center;font-size:11px;line-height:20px;color:#988b9e}
 .muyu-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.screen .muyu-actions button{border:1px solid #e5dced;border-radius:12px;background:#f5f1f8;color:#877297;font-size:13px;min-height:44px}

@@ -99,6 +99,36 @@ window.BEAST_SKIN = (() => {
       return '';
     },
 
+    /**
+     * Optional custom SVG/HTML emblem rendered centered inside the volume knob cap (.u463-cap).
+     * Keep center artwork <= 62% of the knob diameter so the outer 68%-88% ring stays clean for
+     * the rotating indicator. Never draw a static fake pointer inside the cap.
+     * Return "" to keep the built-in machined cap finish.
+     */
+    knobCapMarkup() {
+      return '';
+    },
+
+    /**
+     * Optional custom rotating indicator SVG/HTML rendered inside .u463-ind (<= 36x44 px, upright
+     * at 12 o'clock / 0 deg). When non-empty, .u463-ind receives `.custom-ind` and hides the
+     * default luminous bar to avoid double pointers. Return "" to use the crisp vector bar.
+     */
+    knobIndicatorMarkup() {
+      return '';
+    },
+
+    /**
+     * Optional 3-frame custom electronic wooden fish (Muyu) artwork.
+     * Called with frame = 'rest' | 'swing' | 'hit'. All 3 frames MUST share the exact same
+     * transparent viewBox (recommended 260x220) and center of mass so strikes never jump.
+     * Return "" to fall back to assets/muyu/{rest,swing,hit}.png or the factory 6-stage fish.
+     */
+    muyuFrame(frame) {
+      void frame;
+      return '';
+    },
+
     /** Optional decorative badge appended inside the Home caption label. */
     homeCaptionBadge: '',
 

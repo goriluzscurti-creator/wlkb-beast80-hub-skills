@@ -2,7 +2,7 @@
 name: beast80-hub-theme
 description: Creates, customizes, visually audits, and validates Format-A HTML/CSS/SVG screen themes and 4-slot freeform WFCE v1 watchfaces (clock_faces.json) for the WLKB BEAST 80 HUB 480x480 / 540x540 square LCD display (BEAST-HUB-V6.2 architecture), ready for one-click compilation, 18-page + 4-clock simulation, and USB flashing in HubThemeStudio.exe. Use whenever the user asks to design, generate, restyle, adapt, preview, or lint a BEAST 80 HUB screen theme, keyboard LCD skin, custom 4-slot watchface pack, custom V6.2 UI look, or Format-A theme bundle. Do not use for embedded C or LVGL firmware editing, STM32/RTOS debugging, USB HID flashing protocols, generic web apps, or non-WLKB keyboard displays.
 license: MIT
-compatibility: Works with Claude Code, Cursor, OpenAI Codex, Antigravity, Gemini CLI, and OpenCode. Requires Python 3.9+ (stdlib only) for scaffolding/linting and a local Chromium browser (Microsoft Edge or Google Chrome) for 6-page + 4-clock headless preview rendering.
+compatibility: Works with Claude Code, Cursor, OpenAI Codex, Antigravity, Gemini CLI, and OpenCode. Requires Python 3.9+ (stdlib only) for scaffolding/linting and a local Chromium browser (Microsoft Edge or Google Chrome) for 6-page + knob/muyu + 4-clock headless preview rendering.
 metadata:
   author: "WLKB"
   version: "6.2.0"
@@ -25,7 +25,7 @@ Do not guess hardware budgets, probed DOM selectors, icon hooks, or watchface wi
 - **Before choosing a color palette, surface metaphor, or layout archetype**, read `references/style-archetypes.md` (verified hex palettes, border weights, nav styles, and control shapes distilled from all 10 official WLKB themes).
 - **Before editing `skin/overrides.css` or styling specific page widgets**, read `references/dom-contract.md` (exact DOM selectors probed by `HubThemeStudio.exe`, static-vs-dynamic slicing rules, and structural auto-detection heuristics).
 - **Before adding raster textures, gradients, watchface backgrounds, or custom fonts—or when trimming package size**, read `references/firmware-limits.md` (`3.375 MiB` Flash slot cap, `1,408 KiB` SDRAM Arena math, `113` logical asset slots `0x00..0x70`, Clock4 `WFCE v1`/`CLPK` + `THUMBS`, and RGB565/LZ4 tradeoffs).
-- **Before authoring custom SVG icons, hero illustrations, album art, `.clock-art.round`, or bundling `.ttf`/`.otf` fonts**, read `references/art-and-fonts.md` (`window.BEAST_SKIN` API, icon bounding boxes, and 12-slot offline XIP `lv_binfont` baking rules).
+- **Before authoring custom SVG icons, hero illustrations, album art, volume knob caps/pointers, 3-frame wooden fish (Muyu), `.clock-art.round`, or bundling `.ttf`/`.otf` fonts**, read `references/art-and-fonts.md` (`window.BEAST_SKIN` API, knob/muyu alignment laws, icon bounds, and 12-slot offline XIP `lv_binfont` baking rules).
 - **Before authoring `clock_faces.json` (Pass D — 4-slot freeform watchfaces)**, read `references/watchfaces.md` (exact `beast-hub-clock-faces/v1` schema, 4-slot mapping `0x6C..0x6F` + `0x70 THUMBS`, all 7 `WFCE v1` widgets, all 15 live data sources, 4 ready-to-use JSON templates, and anti-overlap / `<= 900 KiB` Flash rules).
 
 ---
@@ -64,6 +64,7 @@ DESIGN CONCEPT CARD
   - Borders & Radii: <0px soft | 1px crisp | 2px hard-ink>, card <N>px, btn <N>px, tile <N>px
   - App Tiles: uniform | checker | palette (or borderless)   |   Settings Rows: cards | flat
 - Typography & Icon Voice: <rounded geometric / condensed tech / pixel mono / editorial display + SVG stroke/fill language>
+- Volume Knob & Wooden Fish (Muyu): <e.g., brushed aluminum CSS tokens + central emblem <=62% / 3-frame inline SVG fish or factory fallback>
 - 4-Watchface Suite (`clock_faces.json`):
   - Slot 0 (`0x6C`): <e.g., WFCE illustrated/classic analog dial — or factory CLPK cat if requested>
   - Slot 1 (`0x6D`): <e.g., WFCE bold typographic large-digit face>
@@ -99,14 +100,15 @@ BEAST-HUB-V6.2-<slug>/
 ├── clock_faces.json              # 4-slot freeform WFCE v1 watchface manifest
 ├── preview/
 │   ├── preview_6pages.png        # 6-page UI contact sheet (lint_and_preview.py)
+│   ├── preview_knob_muyu.png     # 3-tile Volume Knob + Muyu Rest/Hit sheet (lint_and_preview.py)
 │   └── preview_4clocks.png       # 2x2 4-watchface contact sheet @ 10:10:36 (lint_and_preview.py)
 └── BEAST-HUB-V6.2/
     ├── index.html                # <html data-look="<slug>">
     ├── app.js / styles.css / trio.js / ...   (FROZEN core — read-only!)
     ├── skin/
     │   ├── tokens.css            # Semantic CSS tokens (edit first)
-    │   ├── overrides.css         # Page-scoped textures, bevels, shadows, float nav, hero
-    │   └── icons.js              # window.BEAST_SKIN hook (icons, heroMarkup, albumArt, clockRoundMarkup)
+    │   ├── overrides.css         # Page-scoped textures, bevels, shadows, float nav, hero, knob/muyu
+    │   └── icons.js              # window.BEAST_SKIN hooks (icons, hero, album, clock, knob, muyu)
     └── assets/                   # Local .png/.svg art & optional .ttf/.otf fonts
 ```
 
@@ -140,6 +142,7 @@ Edit `BEAST-HUB-V6.2-<slug>/theme.json` so `HubThemeStudio.exe` receives authori
 | `theme.json` Field | Allowed Values | Effect in `HubThemeStudio.exe` |
 | :--- | :--- | :--- |
 | `clock_faces` | `""` or relative path (`"clock_faces.json"`) | Declares 4-slot watchface manifest compiled into `0x6C..0x70` |
+| `muyu` *(optional)* | Object `{ "rest", "swing", "hit", "bg" }` (relative `.png/.svg/.jpg/.jpeg/.webp`) | Explicit local paths for custom 3-frame wooden fish + backdrop (`0x50/0x51/0x6A/0x6B`); omit to use `assets/muyu/`, `muyuFrame()`, or factory 6-stage fish |
 | `fonts.cjk` / `fonts.ascii` | `""` or relative path (`"assets/digits.ttf"`) | Overrides auto-scan for 12-slot XIP `lv_binfont` baking |
 | `hints.mode` | `"light"` \| `"dark"` \| `"auto"` | Sets `HUB_THEME_FLAG_LIGHT_MODE` authoritatively |
 | `hints.nav_style` | `"float"` \| `"docked"` \| `"auto"` | Controls `HUB_THEME_FLAG_FLOAT_NAV` |
@@ -162,6 +165,7 @@ Read `references/dom-contract.md` before writing custom selectors, and scope eve
 - **Floating navigation**: Add `.nav` horizontal/bottom margins + rounded bottom corners, adjust `.body` height, and set `"nav_style": "float"` in `theme.json`.
 - **Square retro/pixel controls**: Set `.toggle` border-radius `< height * 0.36`, style `.toggle::after` square with `2px` border, and set `"switch_shape": "square"` + `"slider_shape": "square"`.
 - **Checkered or 4-color palette tiles**: Style `.screen[data-page="apps"] .app-tile:nth-child(...)` and set `"tile_pattern": "checker"` or `"palette"`.
+- **Volume Knob & Muyu material styling**: Restyle `.screen .u463` using `--well`, `--rim`, `--edge`, `--ridge`, `--groove`, `--cap`, `--glint`, `--ux-accent` (and `.screen .muyu-page[data-muyu-theme]` tokens `--m-bg`, `--m-surface`, `--m-accent`, etc.) so both subpages match your theme palette.
 - **Hero & multi-language hygiene**: Keep `.caption`, `.profile-name`, and `.micro` over clean space or a contrast scrim; leave horizontal room inside `.profiles button`, `.segmented button`, `.quick`, and `.setting-row` for EN/RU/JA/KO/ZH labels.
 
 ```css
@@ -179,7 +183,9 @@ Read `references/dom-contract.md` before writing custom selectors, and scope eve
 
 Read `references/art-and-fonts.md` before editing `skin/icons.js` or adding images:
 
-- Customize `window.BEAST_SKIN`: `icon(key)` (4 nav + 12 app tiles + media/quick keys), `profile(num)`, `heroMarkup(screenIndex, mode)`, `albumArt()`, optional `clockRoundMarkup(hands)`, and optional `homeCaptionBadge` / `titleBadge` / `slidersIcon`.
+- Customize `window.BEAST_SKIN`: `icon(key)` (4 nav + 12 app tiles + media/quick keys), `profile(num)`, `heroMarkup(screenIndex, mode)`, `albumArt()`, optional `clockRoundMarkup(hands)`, optional `knobCapMarkup()` / `knobIndicatorMarkup()`, optional `muyuFrame('rest'|'swing'|'hit')`, and optional `homeCaptionBadge` / `titleBadge` / `slidersIcon`.
+- **Volume Knob rules**: Keep `knobCapMarkup()` center emblems `<= 62%` of the knob diameter, leave the outer `68%–88%` ring clean for the rotating indicator, and **never draw a static fake pointer** on the cap. If implementing `knobIndicatorMarkup()`, draw it upright at `0deg` (`<= 36x44 px`); `.u463-ind.custom-ind` hides the default bar automatically.
+- **Wooden Fish (Muyu) rules**: Prefer inline vector SVGs via `muyuFrame('rest'|'swing'|'hit')` sharing one exact transparent `viewBox="0 0 260 220"` and center of mass (`hit` uses in-place `scaleY ~0.93` squash + strike contact + 2–3 light sparks; `swing` lifts mallet gently; never shift coordinates or add solid backdrop boxes). Alternatively bundle `assets/muyu/{rest,swing,hit}.{png,svg}` or configure `theme.json["muyu"]`, or omit all to keep the factory 6-stage fish.
 - Always suffix every SVG `<clipPath>`, `<linearGradient>`, or `<pattern>` ID inside `heroMarkup(screenIndex, mode)` using `screenIndex` so multi-screen gallery views never collide.
 - Read `references/firmware-limits.md` before adding large full-screen PNGs—prefer flat solid screen colors (`0 KiB` resident SDRAM Arena) or clean gradients over noisy photographic grain.
 
@@ -192,16 +198,16 @@ Read `references/watchfaces.md` before authoring watchfaces. Craft a cohesive **
 - **HTML Round Clock hook (`.clock-art.round`)**: If using `"mode": "html_round"` (or customizing the in-browser clock prototype), implement `window.BEAST_SKIN.clockRoundMarkup(hands)` in `skin/icons.js` and style `.screen .clock-art.round` in `skin/overrides.css`; omitting it preserves the default Round Candy dial.
 - **Budget discipline**: Keep `<= 24` widgets and `<= 48` assets per face, avoid noisy raster backgrounds, and target **`<= 900 KiB` compressed total across all 4 watchfaces + `THUMBS`**.
 
-### Step 5 — Lint, Dual Previews & Visual Self-Critique Loop (Mandatory)
+### Step 5 — Lint, Triple Previews & Visual Self-Critique Loop (Mandatory)
 
-Never hand off a theme before running the automated validator and visually inspecting **both** rendered contact sheets (`preview_6pages.png` and `preview_4clocks.png`).
+Never hand off a theme before running the automated validator and visually inspecting **all three** rendered contact sheets (`preview_6pages.png`, `preview_knob_muyu.png`, and `preview_4clocks.png`).
 
-1. **Run the linter and dual contact-sheet renderer**:
+1. **Run the linter and triple contact-sheet renderer**:
    ```bash
    python scripts/lint_and_preview.py <path/to/BEAST-HUB-V6.2-slug>
    ```
-   - CLI options: `--no-browser` (static-only CI audit including full `clock_faces.json` validation), `--out-preview <path>`, `--out-clocks-preview <path>`, `--json`.
-2. **Fix every static, schema, and DOM error first**: Eliminate `theme.json` / `clock_faces.json` schema errors, invalid widget types or data sources, missing local `src`/`font` files, accidental `http(s)://` URLs, JS exceptions, or missing DOM selectors until exit code is `0`.
+   - CLI options: `--no-browser` (static-only CI audit including `theme.json["muyu"]` and `clock_faces.json` validation), `--out-preview <path>`, `--out-knob-muyu-preview <path>`, `--out-clocks-preview <path>`, `--json`.
+2. **Fix every static, schema, and DOM error first**: Eliminate `theme.json` (`muyu` / `fonts` / `hints`) & `clock_faces.json` schema errors, invalid widget types or data sources, missing local `src`/`font` files, accidental `http(s)://` URLs, JS exceptions, or missing DOM selectors until exit code is `0`.
 3. **Visually inspect `preview/preview_6pages.png` (6-Point UI Checklist)**:
    - **Home**: Hero heading (`Profile 1`) separated from artwork; crisp RT/Hz numerals; clear CTA and quick button ink contrast.
    - **Keyboard**: Profile tabs, scope segmented bar, RT toggle, 3 actuation boxes, sliders, right travel ruler, and polling dropdown aligned with zero clipping.
@@ -209,17 +215,20 @@ Never hand off a theme before running the automated validator and visually inspe
    - **Apps**: All 9 page-1 tiles evenly aligned; bold centered SVG icons; legible pagination. (Also verify CSS/icon coverage for Apps Page 2 `todo`/`muyu`/`clock` and Lighting Tab 0 FX controls.)
    - **Lighting**: Back button, tabs, lamp diagram, zone buttons, and sleep dropdown distinct with unmistakable active states.
    - **Settings**: Row labels and right-hand pill/dropdown controls aligned and high-contrast.
-4. **Visually inspect `preview/preview_4clocks.png` (4-Watchface Checklist @ `10:10:36`)**:
+4. **Visually inspect `preview/preview_knob_muyu.png` (Volume Knob & Muyu 3-Tile Checklist)**:
+   - **`01 · KNOB`**: Center emblem stays `<= 62%` of knob diameter; outer `68%–88%` track is clean and high-contrast; exactly one rotating pointer is visible (zero double-pointer ghosting or baked fake pointer); crisp bezel and zero clipping.
+   - **`02 · MUYU (REST)` vs `03 · MUYU (HIT)`**: Compare side-by-side — both frames share the exact same center of mass and transparent footprint (zero horizontal/vertical jumping between rest and hit), clean in-place squash/contact, and zero opaque backdrop box or broken-image icon.
+5. **Visually inspect `preview/preview_4clocks.png` (4-Watchface Checklist @ `10:10:36`)**:
    - **Dial Balance & Pivots**: Are analog hand pivots centered cleanly beneath the axle cap? Do hands avoid colliding with date/battery pills at `10:10:36`?
    - **Legibility & Contrast**: Do large `img_digits`, `text_label` dates, and `arc_progress` tracks pop crisply against `bg_color`/`bg_image` at `58.3 mm` wrist scale (and still read clearly shrunk to `148x148` picker thumbnails)?
    - **Safe Margins & Theme Cohesion**: Are ticks, arcs, and corner cards comfortably inside `[20..460]` with zero edge clipping, and do all 4 watchfaces unmistakably belong to the same theme palette?
-5. **Iterate until spotless**: Fix every defect in `skin/*` or `clock_faces.json`, re-run `scripts/lint_and_preview.py`, and re-inspect both contact sheets until all checks pass with **0 lint errors**.
+6. **Iterate until spotless**: Fix every defect in `skin/*`, `theme.json`, or `clock_faces.json`, re-run `scripts/lint_and_preview.py`, and re-inspect all contact sheets until every check passes with **0 lint errors**.
 
 ### Step 6 — Handoff to `HubThemeStudio.exe`
 
 Deliver a concise handoff summary containing:
 
-1. **Output path**: `BEAST-HUB-V6.2-<slug>/` (including `theme.json`, `clock_faces.json`, `preview/preview_6pages.png`, `preview/preview_4clocks.png`, and `BEAST-HUB-V6.2/`).
+1. **Output path**: `BEAST-HUB-V6.2-<slug>/` (including `theme.json`, `clock_faces.json`, `preview/preview_6pages.png`, `preview/preview_knob_muyu.png`, `preview/preview_4clocks.png`, and `BEAST-HUB-V6.2/`).
 2. **Design & verification summary**: Final 5-color palette, `theme.json` hints, 4 watchface slot summaries (`mode`, title, visual style), bundled icons/fonts, and `lint_and_preview.py` pass confirmation (`0 errors`).
 3. **Compilation, simulation & flashing steps for the user**:
    - Launch **`HubThemeStudio.exe`** on Windows (all-in-one theme compiler, 18-page + 4-clock simulator, and USB flasher).
@@ -240,4 +249,6 @@ Deliver a concise handoff summary containing:
 | Hero text clipped or obscured | Hero SVG/PNG extends across the left text column of `.dock-main` | Anchor focal art to the right half of `.dock-main` or add a clean scrim |
 | Wrong light/dark or nav style after packing | Transparent CSS backgrounds fooled DOM auto-heuristics | Set `hints.mode` and `hints.nav_style` explicitly in `theme.json` |
 | `540x540` build approaches Arena or Flash cap | Noisy full-screen PNGs across UI pages or watchfaces | Use flat solid screen base (`0 KiB` resident Arena) + procedural `arc_progress`/`ticks` watchfaces; see `references/firmware-limits.md` |
+| Double pointer on Volume Knob | Static pointer drawn inside `.u463-cap` or missing `.custom-ind` | Never draw a pointer inside `knobCapMarkup()`; put custom pointers exclusively in `knobIndicatorMarkup()` (`<= 36x44 px` at `0deg`) |
+| Muyu jumps or shifts when tapped | `rest`/`swing`/`hit` use different `viewBox` sizes or centroids | Share one identical transparent `viewBox="0 0 260 220"` and anchor across all 3 frames; verify side-by-side in `preview_knob_muyu.png` |
 | Gallery preview shows broken clip paths | Duplicate `<clipPath id="...">` across screens | Suffix all SVG `<defs>` IDs with `screenIndex` inside `heroMarkup(screenIndex, mode)` |

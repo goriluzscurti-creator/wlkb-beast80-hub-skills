@@ -25,7 +25,16 @@ window.BEAST_SKIN = {
   // 5) Optional custom markup for HTML round clock face (.clock-art.round); append `hands` to keep live hands
   clockRoundMarkup(hands) { /* return '<svg class="face-svg" ...>...</svg>' + hands or '' */ },
 
-  // 6) Optional small decorative SVG snippets (string or empty string '')
+  // 6) Optional Volume Knob center cap emblem (.u463-cap, <= 62% dial dia, NO fake static pointer!)
+  knobCapMarkup() { /* return '<svg width="136" height="136" viewBox="0 0 136 136">...</svg>' or '' */ },
+
+  // 7) Optional Volume Knob rotating indicator (.u463-ind, <= 36x44 px, upright at 12 o'clock / 0 deg)
+  knobIndicatorMarkup() { /* return '<svg width="18" height="30" viewBox="0 0 18 30">...</svg>' or '' */ },
+
+  // 8) Optional 3-frame Wooden Fish (Muyu) SVG/HTML ('rest' | 'swing' | 'hit', shared transparent 260x220 viewBox)
+  muyuFrame(frame) { /* return '<svg viewBox="0 0 260 220">...</svg>' or '' */ },
+
+  // 9) Optional small decorative SVG snippets (string or empty string '')
   homeCaptionBadge: '',
   titleBadge: '',
   slidersIcon: '',
@@ -69,6 +78,8 @@ The packer slices each icon element via headless Chromium onto a transparent can
 | **Quick Actions (`QUICK_*`)** | `28 x 28 px` | Captured from `.home-shortcuts .quick svg`; use `currentColor` or theme accent so icon matches button contrast. |
 | **Album Cover (`MEDIA_COVER_0`)** | `93 x 93 px` (exact `.album-art` box) | Rich custom SVG illustration or crisp local PNG; avoid putting tiny text inside the cover. |
 | **Lamp Diagram Deco** | `34 x 34 px` | Captured from `.lamp-diagram` with `.lamp-diagram i` hidden; omit or use a crisp center motif. |
+| **Volume Knob (`KNOB_BASE` / `INDICATOR`)** | Base `280–360 px` square; Indicator `<= 36 x 44 px` | Center cap emblem `<= 62%` of knob diameter; clean `68%–88%` indicator track; never bake a fake pointer. |
+| **Wooden Fish (`MUYU_BODY/MALLET/HIT`)** | `<= 260 x 220 px` shared box | All 3 frames share one transparent `viewBox` and center of mass; zero background box. |
 
 **Icon Pitfalls to Avoid**:
 - Never use hairline strokes `< 1.2 px` (they flicker or vanish at `480x480`).
@@ -77,7 +88,32 @@ The packer slices each icon element via headless Chromium onto a transparent can
 
 ---
 
-## 3. Local Raster Images (`BEAST-HUB-V6.2/assets/`)
+## 3. Volume Knob & Wooden Fish (Muyu) Customization
+
+### Volume Knob (`.u463`) — Two Design Tiers
+- **Tier 1 — Lightweight CSS Material Override** *(fastest, crispest)*: Restyle `.screen .u463` in `skin/overrides.css` using `--well`, `--rim`, `--edge`, `--ridge`, `--groove`, `--cap`, `--glint`, `--ux-accent`, and page `background`. Leaves `knobIndicatorMarkup()` empty so firmware draws the high-DPI hardware vector indicator (`HUB_THEME_KNOB_IND_VECTOR`).
+- **Tier 2 — Illustrated Cap & Optional Sprite Pointer**: Implement `knobCapMarkup()` in `skin/icons.js` to inject a centered inline SVG or local `<img>` into `.u463-cap` (sliced into `KNOB_BASE`). Optionally implement `knobIndicatorMarkup()` for a custom rotating pointer (`<= 36 x 44 px`, drawn upright at 12 o'clock / `0deg`, compiled to `KNOB_INDICATOR` sprite mode `HUB_THEME_KNOB_IND_SPRITE`); `.u463-ind.custom-ind` automatically hides the built-in `::before` bar to prevent double pointers.
+
+**Volume Knob Anti-Misalignment Iron Laws**:
+1. **Center emblem `<= 62%` diameter**: Keep decorative art inside `.u463-cap` within `62%` of the knob diameter (`~140–160 px` inside the `236 px` cap).
+2. **Reserve the `68%–88%` outer track**: Leave a clean, high-contrast ring at `68%–88%` radius so the rotating pointer stays unmistakably legible at every angle.
+3. **NEVER draw a static fake pointer**: Do NOT paint a notch, dot, arrow, or accent tick onto `.u463-cap` or the dial base — it creates double pointers when the real hardware indicator rotates.
+
+### Wooden Fish / Muyu (`.muyu-page`) — Two Design Tiers + Factory Fallback
+- **Tier 1 — Inline Vector SVG (`muyuFrame`, Recommended for AI)**: Return transparent `<svg viewBox="0 0 260 220">` strings from `window.BEAST_SKIN.muyuFrame(frame)` for `'rest'`, `'swing'`, and `'hit'`. Always crisp, zero broken-image risk, and sliced directly from `.muyu-frames[data-custom-muyu="1"]`.
+- **Tier 2 — Local Raster/SVG Files**: Place `assets/muyu/{rest,swing,hit}.{png,svg}` (convention path) or declare explicit relative paths in `theme.json["muyu"]` (`{"rest", "swing", "hit", "bg"}`, extensions `.png/.svg/.jpg/.jpeg/.webp`).
+- **Factory Fallback**: Leave `muyuFrame()` returning `""` and omit `assets/muyu/` / `theme.json["muyu"]` to keep the built-in 6-stage firmware fish while automatically tinting the page chrome to your theme.
+
+**Muyu 3-Frame Alignment Iron Laws**:
+1. **Identical transparent `viewBox` & center of mass**: `rest`, `swing`, and `hit` MUST share the exact same transparent canvas (recommended `viewBox="0 0 260 220"`) and base anchor coordinates — `HubThemeStudio.exe` packs all frames under one shared bounding box so strikes never jump.
+2. **Subtle in-place motion only**:
+   - `hit`: anchor near the base with gentle vertical squash (`scaleY ~0.93`), mallet making contact, plus 2–3 light impact sparks/lines.
+   - `swing`: gentle mallet lift/rebound while keeping the fish body pinned to the exact resting anchor.
+3. **No drifting or solid backdrop cards**: Never shift body coordinates between frames, never clip strokes against the `viewBox` border, and never add opaque boxes behind the fish.
+
+---
+
+## 4. Local Raster Images (`BEAST-HUB-V6.2/assets/`)
 
 - **Hero illustrations**: Keep source PNGs at `<= 960 x 480 px` (2x of 480 space) with clean alpha transparency and zero outer empty padding. Place the focal artwork on the right side of `.dock-main` so the left text column (`.caption`, `.profile-name`, `.micro`) remains completely readable.
 - **Watchface artwork (`clock_faces.json`)**: Store watchface dial PNG/SVG backgrounds, hand sprites, and icons under `BEAST-HUB-V6.2/assets/` (for example `assets/clock-bg-0.png` or `assets/clock-dial.svg`) and reference them with relative paths; see `references/watchfaces.md` for full 4-slot `WFCE v1` authoring.
@@ -88,7 +124,7 @@ The packer slices each icon element via headless Chromium onto a transparent can
 
 ---
 
-## 4. Offline Font Pipeline & 12-Slot XIP `lv_binfont` Baking
+## 5. Offline Font Pipeline & 12-Slot XIP `lv_binfont` Baking
 
 `HubThemeStudio.exe` bakes **12 uncompressed 4-bpp XIP `lv_binfont` tables** directly from TrueType/OpenType fonts (zero Node.js required; runs offline in pure Python):
 

@@ -2,7 +2,7 @@
 """Validate a WLKB BEAST 80 HUB (V6.2) theme + clock_faces.json and render previews.
 
 Static checks (zero external dependencies; runs in CI with --no-browser):
-  - Validates theme.json schema, slug format, entry path, clock_faces link, fonts, and hints
+  - Validates theme.json schema, slug format, entry path, clock_faces link, fonts, optional muyu sprites, and hints
   - Validates clock_faces.json (schema 'beast-hub-clock-faces/v1'):
       * 1..4 faces, unique slots 0..3, valid mode (wfce/clpk/html_round/file)
       * WFCE v1: 1..24 widgets, <= 48 baked assets, 7 widget types, 16 source enums
@@ -18,6 +18,8 @@ Browser checks (default when --no-browser is omitted; uses local Chrome/Edge via
     home, keyboard, media, apps, lighting (tab 1), settings
   - Fails on any uncaught JS exception, console error, or missing required DOM selector
   - Stitches labeled 2x3 UI contact sheet (preview/preview_6pages.png) at 1:1 native pixels
+  - Captures Volume Knob + Electronic Wooden Fish (Rest & Hit) and stitches labeled 1x3
+    contact sheet (preview/preview_knob_muyu.png) at 1:1 native pixels
   - When clock_faces.json is present, renders all 4 watchface slots at 10:10:36 (supporting
     all 7 WFCE v1 widgets, html_round live capture, clpk/file badges) and stitches labeled
     2x2 watchface contact sheet (preview/preview_4clocks.png) at 1:1 native pixels
@@ -67,6 +69,9 @@ HINT_ENUMS: dict[str, set[Any]] = {
     "profile_accent": {"auto", True, False, "true", "false"},
     "settings_cards": {"auto", True, False, "true", "false"},
 }
+
+MUYU_MANIFEST_KEYS = ("rest", "swing", "hit", "bg")
+MUYU_ALLOWED_EXTS = {".png", ".svg", ".jpg", ".jpeg", ".webp"}
 
 CLOCK_FACES_SCHEMA = "beast-hub-clock-faces/v1"
 CLOCK_FACE_MODES = {"wfce", "clpk", "html_round", "file"}
@@ -838,6 +843,49 @@ def run_static_checks(input_path: Path) -> dict[str, Any]:
                                 warnings.append(
                                     f"theme.json: fonts.{fkey} has unusual extension '{found_font.suffix}' (expected .ttf/.otf/.ttc)."
                                 )
+
+                # Optional muyu sprites validation
+                muyu_cfg = manifest.get("muyu")
+                if muyu_cfg is not None:
+                    if not isinstance(muyu_cfg, dict):
+                        errors.append(
+                            "theme.json: 'muyu' must be a JSON object with optional keys 'rest', 'swing', 'hit', 'bg'."
+                        )
+                    else:
+                        resolved_muyu: dict[str, str] = {}
+                        muyu_web_dir = web_dir if web_dir is not None else theme_root
+                        for mkey, mval in muyu_cfg.items():
+                            if mkey not in MUYU_MANIFEST_KEYS:
+                                errors.append(
+                                    f"theme.json: Unknown muyu key '{mkey}' "
+                                    f"(allowed: {', '.join(MUYU_MANIFEST_KEYS)})."
+                                )
+                                continue
+                            if mval is None or mval == "":
+                                continue
+                            if not isinstance(mval, str):
+                                errors.append(f"theme.json: muyu.{mkey} must be a relative path string.")
+                                continue
+                            resolved_m, reason = _resolve_local_theme_file(
+                                mval, base_dir=theme_root, web_dir=muyu_web_dir, theme_root=theme_root
+                            )
+                            if resolved_m is None:
+                                errors.append(f"theme.json: muyu.{mkey} {reason}")
+                                continue
+                            if resolved_m.suffix.lower() not in MUYU_ALLOWED_EXTS:
+                                errors.append(
+                                    f"theme.json: muyu.{mkey} has unsupported extension '{resolved_m.suffix}' "
+                                    f"(allowed: {', '.join(sorted(MUYU_ALLOWED_EXTS))})."
+                                )
+                                continue
+                            resolved_muyu[mkey] = str(resolved_m)
+                        if ("swing" in resolved_muyu or "hit" in resolved_muyu) and "rest" not in resolved_muyu:
+                            warnings.append(
+                                "theme.json: muyu defines 'swing'/'hit' without 'rest'; "
+                                "HubThemeStudio.exe requires at least 'rest' to activate custom muyu frames."
+                            )
+                        if resolved_muyu:
+                            info["muyu"] = resolved_muyu
 
                 # Hints validation
                 hints = manifest.get("hints")
@@ -2206,6 +2254,46 @@ def _render_watchfaces_contact_sheet(
     return str(out_clocks_preview)
 
 
+def _discover_muyu_preview_manifest(
+    muyu_info: dict[str, str] | None,
+    *,
+    theme_root: Path,
+    web_dir: Path,
+) -> dict[str, Any] | None:
+    """Resolve explicit or convention local muyu image URIs for headless preview."""
+    payload: dict[str, Any] = {}
+    if muyu_info:
+        for key in MUYU_MANIFEST_KEYS:
+            raw_path = muyu_info.get(key)
+            if raw_path:
+                p = Path(raw_path).resolve()
+                if p.is_file():
+                    payload[key] = p.as_uri()
+        if any(k in payload for k in ("rest", "swing", "hit")):
+            payload["_explicit"] = True
+            return payload
+
+    for frame in ("rest", "swing", "hit"):
+        if frame in payload:
+            continue
+        for anchor in (web_dir, theme_root):
+            for ext in (".png", ".svg"):
+                cand = (anchor / "assets" / "muyu" / f"{frame}{ext}").resolve()
+                if cand.is_file() and _is_within(cand, theme_root):
+                    payload[frame] = cand.as_uri()
+                    break
+            if frame in payload:
+                break
+
+    if not any(k in payload for k in ("rest", "swing", "hit")):
+        for frame in ("rest", "swing", "hit"):
+            cand = (web_dir / "assets" / "muyu" / "white" / f"{frame}.png").resolve()
+            if cand.is_file() and _is_within(cand, theme_root):
+                payload[frame] = cand.as_uri()
+
+    return payload or None
+
+
 def run_browser_checks(
     index_html: Path,
     *,
@@ -2214,12 +2302,15 @@ def run_browser_checks(
     title: str,
     slug: str,
     out_preview: Path,
+    out_knob_muyu_preview: Path | None = None,
+    muyu_info: dict[str, str] | None = None,
     clock_faces_info: dict[str, Any] | None = None,
     out_clocks_preview: Path | None = None,
 ) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
     page_results: dict[str, Any] = {}
+    knob_muyu_results: dict[str, Any] = {}
 
     browser_exe = find_headless_browser()
     if browser_exe is None:
@@ -2231,14 +2322,21 @@ def run_browser_checks(
             "errors": errors,
             "warnings": warnings,
             "pages": page_results,
+            "knob_muyu_pages": knob_muyu_results,
             "preview_path": None,
+            "knob_muyu_preview_path": None,
             "clocks_preview_path": None,
         }
 
     captured_tiles: list[tuple[str, str]] = []
+    knob_muyu_tiles: list[tuple[str, str]] = []
     preview_saved: str | None = None
+    knob_muyu_preview_saved: str | None = None
     clocks_preview_saved: str | None = None
     html_round_b64: str | None = None
+    muyu_preview_manifest = _discover_muyu_preview_manifest(
+        muyu_info, theme_root=theme_root, web_dir=web_dir
+    )
 
     needs_html_round = bool(
         clock_faces_info
@@ -2324,6 +2422,140 @@ def run_browser_checks(
                     "runtime_errors": rt_errors,
                 }
 
+            # Capture 3-tile Volume Knob + Muyu (Rest / Hit) preview in the same CDP session
+            if out_knob_muyu_preview is not None:
+                # Tile 1: 01 · KNOB
+                try:
+                    session.eval_js(
+                        "(() => {"
+                        "state.history = [];"
+                        "state.page = 'knob'; state.section = 'apps'; state.mode = 'docked';"
+                        "render();"
+                        "if (typeof endKeyboardEntry === 'function') endKeyboardEntry();"
+                        "return 1;"
+                        "})()"
+                    )
+                    session.wait_settled()
+                    knob_rt_errors = session.drain_runtime_errors()
+                    for err in knob_rt_errors:
+                        errors.append(f"[knob] {err}")
+                    knob_probe = session.eval_js(
+                        "((sels) => {"
+                        "const missing = [], collapsed = [];"
+                        "for (const s of sels) {"
+                        "  const el = document.querySelector(s);"
+                        "  if (!el) { missing.push(s); continue; }"
+                        "  const r = el.getBoundingClientRect();"
+                        "  if (r.width <= 0 || r.height <= 0) collapsed.push(s);"
+                        "}"
+                        "return { missing, collapsed };"
+                        "})(['#live', '.u463', '.u463-dial', '.u463-cap', '.u463-ind'])"
+                    ) or {}
+                    k_missing = knob_probe.get("missing") or []
+                    k_collapsed = knob_probe.get("collapsed") or []
+                    for sel in k_missing:
+                        errors.append(f"[knob] Missing required DOM selector: {sel}")
+                    for sel in k_collapsed:
+                        errors.append(f"[knob] Required DOM selector has zero size: {sel}")
+                    knob_muyu_tiles.append(("01 · KNOB", session.screenshot_b64(480, 480)))
+                    knob_muyu_results["knob"] = {
+                        "ok": (not knob_rt_errors and not k_missing and not k_collapsed),
+                        "missing_selectors": k_missing,
+                        "collapsed_selectors": k_collapsed,
+                        "runtime_errors": knob_rt_errors,
+                    }
+                except Exception as exc:
+                    errors.append(f"[knob] Failed to render state: {exc}")
+                    knob_muyu_results["knob"] = {"ok": False, "error": str(exc)}
+
+                # Tile 2 & 3: 02 · MUYU (REST) and 03 · MUYU (HIT)
+                try:
+                    manifest_js = json.dumps(muyu_preview_manifest)
+                    session.eval_js(
+                        "(() => {"
+                        "window.__BEAST_MUYU_NO_DISK_ASSETS__ = true;"
+                        f"window.__BEAST_MUYU_MANIFEST__ = {manifest_js};"
+                        "state.history = [];"
+                        "state.page = 'muyu'; state.section = 'apps'; state.mode = 'docked';"
+                        "render();"
+                        "if (typeof endKeyboardEntry === 'function') endKeyboardEntry();"
+                        "const frames = document.querySelectorAll('#live .muyu-frames > *');"
+                        "frames.forEach((el, i) => {"
+                        "  el.getAnimations().forEach(a => a.cancel());"
+                        "  el.style.opacity = (i === 0) ? '1' : '0';"
+                        "});"
+                        "const imgs = [...document.querySelectorAll('#live .muyu-frames img')];"
+                        "return Promise.all(imgs.map(img => img.complete ? 1 : new Promise(r => {"
+                        "  img.addEventListener('load', () => r(1), { once: true });"
+                        "  img.addEventListener('error', () => r(1), { once: true });"
+                        "}))).then(() => frames.length);"
+                        "})()"
+                    )
+                    session.wait_settled()
+                    muyu_rt_errors = session.drain_runtime_errors()
+                    for err in muyu_rt_errors:
+                        errors.append(f"[muyu] {err}")
+                    muyu_probe = session.eval_js(
+                        "((sels) => {"
+                        "const missing = [], collapsed = [];"
+                        "for (const s of sels) {"
+                        "  const el = document.querySelector(s);"
+                        "  if (!el) { missing.push(s); continue; }"
+                        "  const r = el.getBoundingClientRect();"
+                        "  if (r.width <= 0 || r.height <= 0) collapsed.push(s);"
+                        "}"
+                        "return {"
+                        "  missing, collapsed,"
+                        "  frameCount: document.querySelectorAll('#live .muyu-frames > *').length"
+                        "};"
+                        "})(['#live', '.muyu-page', '.muyu-character', '.muyu-frames'])"
+                    ) or {}
+                    m_missing = muyu_probe.get("missing") or []
+                    m_collapsed = muyu_probe.get("collapsed") or []
+                    for sel in m_missing:
+                        errors.append(f"[muyu] Missing required DOM selector: {sel}")
+                    for sel in m_collapsed:
+                        errors.append(f"[muyu] Required DOM selector has zero size: {sel}")
+                    if int(muyu_probe.get("frameCount", 0)) < 3:
+                        errors.append(
+                            f"[muyu] Expected 3 frame layers inside .muyu-frames, found {muyu_probe.get('frameCount', 0)}."
+                        )
+                    knob_muyu_tiles.append(("02 · MUYU (REST)", session.screenshot_b64(480, 480)))
+
+                    # Tile 3: force frame index 2 (hit) visible with opacity:1, all others opacity:0
+                    session.eval_js(
+                        "(() => {"
+                        "const frames = document.querySelectorAll('#live .muyu-frames > *');"
+                        "frames.forEach((el, i) => {"
+                        "  el.getAnimations().forEach(a => a.cancel());"
+                        "  el.style.opacity = (i === 2) ? '1' : '0';"
+                        "});"
+                        "return frames.length;"
+                        "})()"
+                    )
+                    session.wait_settled()
+                    muyu_hit_errors = session.drain_runtime_errors()
+                    for err in muyu_hit_errors:
+                        errors.append(f"[muyu-hit] {err}")
+                    knob_muyu_tiles.append(("03 · MUYU (HIT)", session.screenshot_b64(480, 480)))
+
+                    knob_muyu_results["muyu"] = {
+                        "ok": (
+                            not muyu_rt_errors
+                            and not muyu_hit_errors
+                            and not m_missing
+                            and not m_collapsed
+                            and int(muyu_probe.get("frameCount", 0)) >= 3
+                        ),
+                        "frame_count": int(muyu_probe.get("frameCount", 0)),
+                        "missing_selectors": m_missing,
+                        "collapsed_selectors": m_collapsed,
+                        "runtime_errors": muyu_rt_errors + muyu_hit_errors,
+                    }
+                except Exception as exc:
+                    errors.append(f"[muyu] Failed to render state: {exc}")
+                    knob_muyu_results["muyu"] = {"ok": False, "error": str(exc)}
+
             # Optional live capture of .clock-art.round at 10:10:36 when a face uses mode='html_round'
             if needs_html_round:
                 try:
@@ -2361,6 +2593,18 @@ def run_browser_checks(
                 )
                 preview_saved = str(out_preview)
 
+            if len(knob_muyu_tiles) == 3 and out_knob_muyu_preview is not None:
+                _stitch_contact_sheet(
+                    session,
+                    knob_muyu_tiles,
+                    title=f"BEAST HUB V6.2 · {title} · Knob & Muyu",
+                    subtitle=f"slug={slug} · 3-tile 480×480 preview (Knob + Muyu Rest / Hit alignment)",
+                    cols=3,
+                    rows=1,
+                    out_path=out_knob_muyu_preview,
+                )
+                knob_muyu_preview_saved = str(out_knob_muyu_preview)
+
             if clock_faces_info is not None and out_clocks_preview is not None:
                 clocks_preview_saved = _render_watchfaces_contact_sheet(
                     session,
@@ -2375,14 +2619,17 @@ def run_browser_checks(
     except Exception as exc:
         errors.append(f"Browser verification failed: {exc}")
         preview_saved = None
+        knob_muyu_preview_saved = None
         clocks_preview_saved = None
 
     return {
         "errors": errors,
         "warnings": warnings,
         "pages": page_results,
+        "knob_muyu_pages": knob_muyu_results,
         "browser": str(browser_exe),
         "preview_path": preview_saved,
+        "knob_muyu_preview_path": knob_muyu_preview_saved,
         "clocks_preview_path": clocks_preview_saved,
     }
 
@@ -2410,6 +2657,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Output path for the stitched 6-page UI PNG (default: <theme_dir>/preview/preview_6pages.png).",
     )
     parser.add_argument(
+        "--out-knob-muyu-preview",
+        default="",
+        help="Output path for the stitched 3-tile Knob & Muyu PNG (default: <theme_dir>/preview/preview_knob_muyu.png).",
+    )
+    parser.add_argument(
         "--out-clocks-preview",
         default="",
         help="Output path for the stitched 4-watchface PNG (default: <theme_dir>/preview/preview_4clocks.png).",
@@ -2434,11 +2686,18 @@ def main(argv: list[str] | None = None) -> int:
     browser_res: dict[str, Any] | None = None
     index_html_str = info.get("index_html")
     cf_info = info.get("clock_faces")
+    muyu_info = info.get("muyu")
     if not args.no_browser and index_html_str:
         theme_root = Path(info["theme_root"])
         web_dir = Path(info["web_dir"])
         default_preview = theme_root / "preview" / "preview_6pages.png"
         out_preview = Path(args.out_preview).resolve() if args.out_preview else default_preview
+        default_knob_muyu = theme_root / "preview" / "preview_knob_muyu.png"
+        out_knob_muyu = (
+            Path(args.out_knob_muyu_preview).resolve()
+            if args.out_knob_muyu_preview
+            else default_knob_muyu
+        )
         default_clocks = theme_root / "preview" / "preview_4clocks.png"
         out_clocks = Path(args.out_clocks_preview).resolve() if args.out_clocks_preview else default_clocks
         browser_res = run_browser_checks(
@@ -2448,6 +2707,8 @@ def main(argv: list[str] | None = None) -> int:
             title=str(info.get("name") or info.get("slug") or "Theme"),
             slug=str(info.get("slug") or "custom"),
             out_preview=out_preview,
+            out_knob_muyu_preview=out_knob_muyu,
+            muyu_info=muyu_info if isinstance(muyu_info, dict) else None,
             clock_faces_info=cf_info,
             out_clocks_preview=out_clocks if cf_info is not None else None,
         )
@@ -2472,11 +2733,14 @@ def main(argv: list[str] | None = None) -> int:
         "theme_root": info.get("theme_root"),
         "index_html": info.get("index_html"),
         "assets": info.get("assets", {"count": 0, "total_bytes": 0}),
+        "muyu": muyu_info if isinstance(muyu_info, dict) else None,
         "clock_faces": cf_report,
         "errors": errors,
         "warnings": warnings,
         "pages": (browser_res or {}).get("pages", {}),
+        "knob_muyu_pages": (browser_res or {}).get("knob_muyu_pages", {}),
         "preview_path": (browser_res or {}).get("preview_path"),
+        "knob_muyu_preview_path": (browser_res or {}).get("knob_muyu_preview_path"),
         "clocks_preview_path": (browser_res or {}).get("clocks_preview_path"),
     }
 
@@ -2492,6 +2756,8 @@ def main(argv: list[str] | None = None) -> int:
         ac = report["assets"]["count"]
         ab = report["assets"]["total_bytes"]
         print(f"  Assets     : {ac} file(s), {ab / 1024:.1f} KiB")
+        if isinstance(muyu_info, dict) and muyu_info:
+            print(f"  Muyu Files : {', '.join(sorted(muyu_info.keys()))}")
         if cf_report is not None:
             face_desc = ", ".join(
                 f"s{f['slot']}:{f['mode']}" for f in cf_report["faces"]
@@ -2499,6 +2765,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  Watchfaces : {cf_report['faces_count']} slot(s) ({face_desc}) [{cf_report['path']}]")
         if report.get("preview_path"):
             print(f"  UI Preview : {report['preview_path']}")
+        if report.get("knob_muyu_preview_path"):
+            print(f"  Knob/Muyu  : {report['knob_muyu_preview_path']}")
         if report.get("clocks_preview_path"):
             print(f"  Clk Preview: {report['clocks_preview_path']}")
         if browser_res and browser_res.get("pages"):

@@ -78,7 +78,7 @@ Always design with the **`540x540` multiplier (`1.266x` pixel count)** in mind:
 ### What Triggers Automatic Packer Downgrades?
 If `total_size > 3.375 MiB` or `arena_peak > 1,408 KiB`, `html_generic_packer.py` automatically converges in this exact order:
 1. Disables background Floyd-Steinberg dithering (improves LZ4 compression sharply).
-2. Drops lower-priority large bitmaps one by one, falling back to vector/solid fill: `TOUCHPAD_BG` -> `BG_APPS_HEADER` -> `BG_MEDIA` -> `BG_KEYBOARD` -> `BG_GLOBAL`.
+2. Drops lower-priority large bitmaps one by one, falling back to vector/solid fill: `TOUCHPAD_BG` -> `BG_KNOB` -> `BG_MUYU` -> `BG_APPS_HEADER` -> `BG_MEDIA` -> `BG_KEYBOARD` -> `BG_GLOBAL`.
 
 ---
 

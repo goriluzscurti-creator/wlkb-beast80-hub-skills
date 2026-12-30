@@ -27,3 +27,30 @@
 
 
 /* --- 6. Lighting & Settings --- */
+
+
+/* --- 7. Volume Knob (.u463) & Wooden Fish (.muyu-page) --- */
+/*
+.screen .u463 {
+  --ux-accent: var(--accent);
+  --well: #090e12;
+  --rim: #50616a;
+  --edge: #0a0e10;
+  --ridge: #586770;
+  --groove: #1e262c;
+  --cap: #323b42;
+  --glint: #ffffff24;
+  background: var(--bg-screen);
+}
+
+.screen .muyu-page[data-muyu-theme] {
+  --m-bg: var(--bg-screen);
+  --m-surface: var(--bg-card);
+  --m-line: var(--border-color);
+  --m-text: var(--fg-primary);
+  --m-muted: var(--fg-dim);
+  --m-accent: var(--accent);
+  --m-ink: var(--fg-on-accent);
+  background: var(--bg-screen);
+}
+*/
