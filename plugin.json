@@ -4,6 +4,7 @@
   "description": "Design, scaffold, preview, and validate custom 480x480 / 540x540 V6.2 HTML screen themes for WLKB BEAST 80 HUB displays.",
   "version": "6.2.0",
   "author": "WLKB",
+  "repository": "https://github.com/goriluzscurti-creator/wlkb-beast80-hub-skills",
   "suggestedPrompts": [
     "/beast80-hub-theme Design a Kyoto Matcha Washi Studio theme with soft paper texture and floating nav",
     "/beast80-hub-theme Design a Retro Amber CRT Oscilloscope dark theme with square hardware switches",

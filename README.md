@@ -51,7 +51,7 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
 Works with Claude Code, Cursor, Codex, Antigravity, Gemini CLI, OpenCode, and other Agent Skills hosts:
 
 ```bash
-npx skills add <owner>/wlkb-beast80-hub-skills
+npx skills add goriluzscurti-creator/wlkb-beast80-hub-skills
 ```
 
 ### Option 2 — Claude Code Plugin Marketplace
@@ -59,7 +59,7 @@ npx skills add <owner>/wlkb-beast80-hub-skills
 Inside Claude Code, add this repository as a marketplace and install the skill plugin:
 
 ```text
-/plugin marketplace add <owner>/wlkb-beast80-hub-skills
+/plugin marketplace add goriluzscurti-creator/wlkb-beast80-hub-skills
 /plugin install beast80-hub-theme@wlkb-beast80-hub-skills
 ```
 
@@ -68,7 +68,7 @@ Inside Claude Code, add this repository as a marketplace and install the skill p
 Clone this repository and copy `skills/beast80-hub-theme/` into your agent's skills directory (for example `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, or `.codex/skills/`):
 
 ```bash
-git clone https://github.com/<owner>/wlkb-beast80-hub-skills.git
+git clone https://github.com/goriluzscurti-creator/wlkb-beast80-hub-skills.git
 ```
 
 For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command globally across all workspaces), copy this repository (or `plugin.json` + `skills/beast80-hub-theme/`) to `~/.gemini/config/plugins/beast80-hub-theme/` (`%USERPROFILE%\.gemini\config\plugins\beast80-hub-theme\` on Windows).
