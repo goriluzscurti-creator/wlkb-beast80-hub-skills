@@ -1,6 +1,6 @@
 # V6.2 DOM Contract & Packer Probing Reference
 
-`HubThemeBuilder.exe` (`html_generic_packer.py`) compiles any Format-A `BEAST-HUB-V6.2` theme into firmware `.theme` binaries by loading `BEAST-HUB-V6.2/index.html?view=screen` in headless Edge/Chrome at `480x480`, executing DOM/CSS probes across 6 core states, and slicing static backgrounds and transparent icon sprites.
+`HubThemeStudio.exe` (`html_generic_packer.py`) compiles any Format-A `BEAST-HUB-V6.2` theme into firmware `.theme` binaries (and runs interactive 18-page + 4-clock simulation plus one-click USB flashing) by loading `BEAST-HUB-V6.2/index.html?view=screen` in headless Edge/Chrome at `480x480`, executing DOM/CSS probes across 6 core states, and slicing static backgrounds, transparent icon sprites, and optional watchfaces.
 
 Breaking any selector below causes missing tokens, mispositioned LVGL widgets, or empty icons on hardware.
 
@@ -19,7 +19,7 @@ Breaking any selector below causes missing tokens, mispositioned LVGL widgets, o
 
 ## 2. Core Preview & Slicing States (`PREVIEW_HTML_STATES`)
 
-Both `scripts/lint_and_preview.py` and `HubThemeBuilder.exe` drive `state` through these exact 6 canonical preview states plus secondary capture states:
+Both `scripts/lint_and_preview.py` and `HubThemeStudio.exe` drive `state` through these exact 6 canonical preview states plus secondary capture states:
 
 | State Key | Runtime State Object | Captured Assets / Role |
 | :--- | :--- | :--- |
@@ -30,10 +30,11 @@ Both `scripts/lint_and_preview.py` and `HubThemeBuilder.exe` drive `state` throu
 | `lighting` | `{page:"lighting", section:"apps", mode:"docked", lightTab:1}` | Back button, light tabs, lamp diagram, zone options, sleep selector (+ `lightTab:0` FX sliders & color swatch) |
 | `settings` | `{page:"settings", section:"apps", mode:"docked"}` | Global background sample, setting rows (cards vs dividers), pill/select controls |
 | `touch` *(aux)* | `{page:"touch", section:"apps", mode:"docked"}` | Optional `TOUCHPAD_BG` from `.touch-area` (if non-flat texture) |
+| `clock` *(aux)* | `{page:"clock", section:"apps", mode:"docked"}` | Optional `.clock-art.round` HTML round-face slice (when customized) & `.clock-tools [data-back]` fallback |
 
 ---
 
-## 3. Exact DOM Selectors Probed by `HubThemeBuilder.exe`
+## 3. Exact DOM Selectors Probed by `HubThemeStudio.exe`
 
 For each selector below, the packer reads `getBoundingClientRect()` and `getComputedStyle()` (`backgroundColor`, `backgroundImage`, `color`, `borderTopColor/Width`, `borderBottomColor/Width`, `borderTopLeftRadius/BottomLeftRadius`, `fontSize`, `fontWeight`, `fontFamily`, `textShadow`, `-webkit-text-stroke`, plus `::before` and `::after`).
 
@@ -89,6 +90,7 @@ When baking page backgrounds, the packer hides dynamic text/widgets so only stat
 | `MEDIA_*` & `MEDIA_COVER_0` | `.transport` buttons & `.album-art` | Captures `PLAY` (`playing:false`), `PAUSE` (`playing:true`), `PREV`, `NEXT`, and cover; volume `-/+` & chevrons/arrows generated crisply from theme colors |
 | `DECO_LIGHT_DIAGRAM` | `.lamp-diagram` (bars hidden) | Falls back to an accent 4-point star if empty |
 | `TOUCHPAD_BG` | `touch` `.touch-area` (`.touch-dot` hidden) | Included only if non-flat texture (`stddev > 3.0`) |
+| `CLOCK_CAT..CLOCK_THUMBS` (`0x6C–0x70`) | `clock_faces.json` (or `.clock-art.round` HTML override) | Compiled by `wfce_packer.py` per slot (`WFCE v1` or `CLPK`); `0x70 THUMBS` merges all 4 `148x148` thumbnails + optional `A8` titles (`references/watchfaces.md`) |
 
 ---
 

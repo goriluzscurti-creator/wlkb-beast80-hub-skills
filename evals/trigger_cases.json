@@ -13,10 +13,10 @@
     },
     {
       "id": "pos-02-retro-pixel-skin",
-      "prompt": "Build a retro 16-bit amber CRT oscilloscope skin for the BEAST 80 keyboard 480x480 display ready to pack in HubThemeBuilder.exe.",
+      "prompt": "Build a retro 16-bit amber CRT oscilloscope skin for the BEAST 80 keyboard 480x480 display ready to pack in HubThemeStudio.exe.",
       "should_trigger": true,
       "category": "new_theme_design",
-      "rationale": "Explicitly targets the BEAST 80 480x480 display and HubThemeBuilder.exe pipeline."
+      "rationale": "Explicitly targets the BEAST 80 480x480 display and HubThemeStudio.exe pipeline."
     },
     {
       "id": "pos-03-cozy-illustrated",
@@ -41,24 +41,24 @@
     },
     {
       "id": "pos-06-lint-and-preview",
-      "prompt": "Run the linter and render the 6-page preview contact sheet for my BEAST 80 HUB skin, then fix any contrast or clipping issues you see.",
+      "prompt": "Run the linter and render the 6-page and 4-watchface preview contact sheets for my BEAST 80 HUB skin, then fix any contrast or clipping issues you see.",
       "should_trigger": true,
       "category": "validation_and_qa",
       "rationale": "Requests lint_and_preview.py execution and visual self-critique loop."
     },
     {
       "id": "pos-07-custom-font-bundling",
-      "prompt": "How do I bundle a pixel numeral .ttf font inside my BEAST 80 HUB Format-A theme so HubThemeBuilder bakes it cleanly without external Google Fonts URLs?",
+      "prompt": "How do I bundle a pixel numeral .ttf font inside my BEAST 80 HUB Format-A theme so HubThemeStudio bakes it cleanly without external Google Fonts URLs?",
       "should_trigger": true,
       "category": "fonts_and_assets",
-      "rationale": "Asks about Format-A offline font bundling and HubThemeBuilder font baking."
+      "rationale": "Asks about Format-A offline font bundling and HubThemeStudio font baking."
     },
     {
       "id": "pos-08-arena-flash-budget",
-      "prompt": "My custom BEAST 80 HUB theme is getting close to the 1408 KiB SDRAM Arena limit at 540x540. Which CSS backgrounds or assets should I simplify so it compiles cleanly?",
+      "prompt": "My custom BEAST 80 HUB theme is getting close to the 3.375 MiB Flash cap or 1408 KiB SDRAM Arena limit at 540x540. Which CSS backgrounds or watchface assets should I simplify?",
       "should_trigger": true,
       "category": "hardware_budget",
-      "rationale": "Directly concerns BEAST 80 HUB theme asset optimization under firmware-limits.md."
+      "rationale": "Directly concerns BEAST 80 HUB theme and watchface asset optimization under firmware-limits.md."
     },
     {
       "id": "pos-09-beast-skin-icons",
@@ -73,6 +73,20 @@
       "should_trigger": true,
       "category": "new_theme_design",
       "rationale": "Natural user phrasing asking for a WLKB Beast 80 keyboard screen skin."
+    },
+    {
+      "id": "pos-11-4slot-freeform-watchfaces",
+      "prompt": "Design a custom 4-slot clock_faces.json WFCE watchface pack for my WLKB BEAST 80 HUB theme with an analog dial, oversized poster digits, dual-arc battery/second rings, and a minimal calendar face.",
+      "should_trigger": true,
+      "category": "watchfaces",
+      "rationale": "Directly requests authoring 4-slot WFCE v1 watchfaces in clock_faces.json."
+    },
+    {
+      "id": "pos-12-mixed-clpk-wfce-watchfaces",
+      "prompt": "Keep the peeking black cat clock in slot 0 of my BEAST 80 HUB theme and create three custom pixel-art WFCE watchfaces for slots 1, 2, and 3, then render preview_4clocks.png.",
+      "should_trigger": true,
+      "category": "watchfaces",
+      "rationale": "Requests per-slot CLPK/WFCE watchface mixing and 4-clock contact-sheet preview."
     },
     {
       "id": "neg-01-stm32-firmware-c",

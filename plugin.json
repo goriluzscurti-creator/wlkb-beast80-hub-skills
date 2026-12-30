@@ -1,13 +1,13 @@
 {
   "name": "beast80-hub-theme",
   "displayName": "WLKB BEAST 80 HUB Theme",
-  "description": "Design, scaffold, preview, and validate custom 480x480 / 540x540 V6.2 HTML screen themes for WLKB BEAST 80 HUB displays.",
+  "description": "Design, scaffold, preview, and validate custom 480x480 / 540x540 V6.2 HTML screen themes and 4-slot freeform WFCE watchfaces for WLKB BEAST 80 HUB displays.",
   "version": "6.2.0",
   "author": "WLKB",
   "repository": "https://github.com/goriluzscurti-creator/wlkb-beast80-hub-skills",
   "suggestedPrompts": [
-    "/beast80-hub-theme Design a Kyoto Matcha Washi Studio theme with soft paper texture and floating nav",
-    "/beast80-hub-theme Design a Retro Amber CRT Oscilloscope dark theme with square hardware switches",
-    "/beast80-hub-theme Remix the pixel arcade aesthetic into a monochrome Game Boy green theme"
+    "/beast80-hub-theme Design a Kyoto Matcha Washi Studio theme with soft paper texture, floating nav, and 4 matching custom watchfaces",
+    "/beast80-hub-theme Design a Retro Amber CRT Oscilloscope dark theme with square hardware switches and dual-arc telemetry watchfaces",
+    "/beast80-hub-theme Remix the pixel arcade aesthetic into a monochrome Game Boy green theme with custom pixel-digit watchfaces"
   ]
 }

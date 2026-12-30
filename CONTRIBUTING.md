@@ -9,7 +9,7 @@ Thank you for helping make the **WLKB BEAST 80 HUB** Agent Skill ecosystem sharp
 - **Skill & Reference Improvements**: Clarify DOM selectors, expand anti-slop visual checks, or tighten hardware budget guidance inside `skills/beast80-hub-theme/`.
 - **Starter & Tooling Enhancements**: Improve `skills/beast80-hub-theme/assets/v62-starter/` or the zero-dependency Python CLI tools in `skills/beast80-hub-theme/scripts/`.
 - **Evaluation Coverage**: Add realistic positive/negative trigger cases to `evals/trigger_cases.json` or new end-to-end theme benchmark prompts to `evals/generation_prompts.md`.
-- **Bug Reports**: Report mismatches between `lint_and_preview.py` checks and `HubThemeBuilder.exe` firmware compilation.
+- **Bug Reports**: Report mismatches between `lint_and_preview.py` checks and `HubThemeStudio.exe` firmware compilation.
 
 ---
 
@@ -61,7 +61,7 @@ python -m json.tool .claude-plugin/marketplace.json > /dev/null
 python -m json.tool evals/trigger_cases.json > /dev/null
 ```
 
-If your change affects `v62-starter/` or `theme.json` schema, also test compiling the scaffolded folder with **`HubThemeBuilder.exe`** on Windows (both `480x480` and `540x540`) and confirm `0` errors and both Flash (`<= 2.25 MiB`) and SDRAM Arena (`<= 1,408 KiB`) gates pass.
+If your change affects `v62-starter/`, `theme.json`, or `clock_faces.json` schemas, also test compiling the scaffolded folder with **`HubThemeStudio.exe`** on Windows (both `480x480` and `540x540`) and confirm `0` errors and both Flash (`<= 3.375 MiB`) and SDRAM Arena (`<= 1,408 KiB`) gates pass.
 
 ---
 
@@ -69,4 +69,4 @@ If your change affects `v62-starter/` or `theme.json` schema, also test compilin
 
 1. Fork the repository and create a focused feature branch (`git checkout -b feat/short-description`).
 2. Keep commits atomic and descriptive.
-3. In your PR description, summarize the motivation, list the checks you ran, and attach a screenshot of `preview/preview_6pages.png` if your change alters starter styling or preview rendering.
+3. In your PR description, summarize the motivation, list the checks you ran, and attach screenshots of `preview/preview_6pages.png` (and `preview/preview_4clocks.png` when watchfaces change) if your change alters starter styling or preview rendering.

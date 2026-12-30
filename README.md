@@ -5,9 +5,9 @@
 [![Architecture](https://img.shields.io/badge/Architecture-BEAST--HUB--V6.2-orange.svg)](skills/beast80-hub-theme/SKILL.md)
 [![Display](https://img.shields.io/badge/LCD-480x480%20%7C%20540x540-purple.svg)](skills/beast80-hub-theme/references/firmware-limits.md)
 
-Official open-source **Agent Skill** repository for designing, previewing, visually critiquing, and validating custom LCD screen themes for the **WLKB BEAST 80 HUB** detachable square display (`BEAST-HUB-V6.2`, `480x480` & `540x540`).
+Official open-source **Agent Skill** repository for designing, previewing, visually critiquing, and validating custom LCD screen themes and **4-slot freeform watchfaces (`WFCE v1`)** for the **WLKB BEAST 80 HUB** detachable square display (`BEAST-HUB-V6.2`, `480x480` & `540x540`).
 
-Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-A** theme package ready for one-click compilation into hardware `.theme` firmware binaries via **`HubThemeBuilder.exe`**.
+Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-A** theme package — including all UI screens and 4 custom watchfaces (`clock_faces.json`) — ready for one-click compilation, 18-page + 4-clock interactive simulation, and USB flashing via **`HubThemeStudio.exe`**.
 
 ---
 
@@ -20,27 +20,29 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
   1. Design Concept Card (Anti-AI-Slop Gate: material metaphor + 5-color palette)
        │
        ▼
-  2. scripts/init_theme.py ──► Format-A Folder (theme.json + frozen V6.2 + skin/)
+  2. scripts/init_theme.py ──► Format-A Folder (theme.json + clock_faces.json + frozen V6.2 + skin/)
        │
        ▼
-  3. Author skin/tokens.css + skin/overrides.css + skin/icons.js + assets/
+  3. Author skin/tokens.css + skin/overrides.css + skin/icons.js + clock_faces.json + assets/
        │
        ▼
-  4. scripts/lint_and_preview.py ──► Static Audit + 6-Page Contact Sheet PNG
-       │                                (home, keyboard, media, apps, lighting, settings)
+  4. scripts/lint_and_preview.py ──► Static Audit + Dual Contact Sheets:
+       │                              • preview/preview_6pages.png  (6 core UI screens)
+       │                              • preview/preview_4clocks.png (4 custom watchfaces @ 10:10:36)
        ▼
-  5. Multimodal Visual Self-Critique Loop (inspect preview_6pages.png -> fix -> re-lint)
+  5. Multimodal Visual Self-Critique Loop (inspect both contact sheets -> fix -> re-lint)
        │
        ▼
-  6. HubThemeBuilder.exe ──► <slug>_480.theme + <slug>_540.theme ──► BEAST 80 HUB LCD
+  6. HubThemeStudio.exe ──► <slug>_480.theme + <slug>_540.theme ──► 18-Page/4-Clock Sim & USB Flash
 ```
 
 ### Key Features
 
 - **Cross-Agent Compatible**: Follows the open [agentskills.io](https://agentskills.io) specification and works seamlessly in **Claude Code**, **Cursor**, **OpenAI Codex**, **Antigravity**, **Gemini CLI**, and **OpenCode**.
-- **Self-Contained Starter & Zero-Dependency Tooling**: Includes the decoupled `v62-starter` runtime (`window.BEAST_SKIN` hook) plus Python 3.9+ stdlib scaffolding (`init_theme.py`) and browser-backed 6-page preview/linter (`lint_and_preview.py`).
-- **Anti-AI-Slop Quality Gate**: Requires an explicit Design Concept Card before writing CSS and mandates a 6-page visual self-critique pass on `preview/preview_6pages.png`.
-- **Hardware-Grounded Reference Docs**: Progressive-disclosure guides capture the exact `HubThemeBuilder.exe` DOM selectors, `2.25 MiB` Flash slot limit, `1,408 KiB` SDRAM Arena math, 108 logical asset slots, 12 XIP `lv_binfont` font slots, and palettes distilled from all 10 official WLKB themes.
+- **Full 4-Slot Freeform Watchfaces (`WFCE v1` + `CLPK`)**: Configure up to 4 independent watchface slots (`0x6C..0x6F`) in `clock_faces.json` with 7 declarative widgets, 15 live data sources, vector analog hands, auto-baked bitmap digits, gradients, and custom picker titles (`0x70 THUMBS`) — or mix in factory interactive Cat / 3D Flip faces.
+- **Self-Contained Starter & Zero-Dependency Tooling**: Includes the decoupled `v62-starter` runtime (`window.BEAST_SKIN` including `clockRoundMarkup`) plus Python 3.9+ stdlib-only scaffolding (`init_theme.py`) and browser-backed dual contact-sheet preview/linter (`lint_and_preview.py`).
+- **Anti-AI-Slop Quality Gate**: Requires an explicit Design Concept Card before writing CSS and mandates visual self-critique passes on both `preview/preview_6pages.png` and `preview/preview_4clocks.png`.
+- **Hardware-Grounded Reference Docs**: Progressive-disclosure guides capture the exact `HubThemeStudio.exe` DOM selectors, **`3.375 MiB`** Flash slot limit, `1,408 KiB` SDRAM Arena math, **`113`** logical asset slots (`0x00..0x70`), 12 XIP `lv_binfont` font slots, full `WFCE v1` watchface reference, and palettes distilled from all 10 official WLKB themes.
 
 ---
 
@@ -75,49 +77,51 @@ For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command gl
 
 ### Prerequisites
 
-- **Python 3.9+** (standard library only for `--no-browser` validation and CDP capture; optional `Pillow` for labeled PNG contact-sheet stitching).
-- **Local Chromium Browser** (Microsoft Edge pre-installed on Windows, or Google Chrome) for rendering the 6-page preview contact sheet.
-- **`HubThemeBuilder.exe`** (WLKB desktop compiler) to pack your finished Format-A folder into `<slug>_480.theme` and `<slug>_540.theme` hardware binaries.
+- **Python 3.9+** (100% standard library — zero pip packages required for scaffolding, static linting, or CDP contact-sheet stitching).
+- **Local Chromium Browser** (Microsoft Edge pre-installed on Windows, or Google Chrome) for rendering `preview_6pages.png` and `preview_4clocks.png`.
+- **`HubThemeStudio.exe`** (all-in-one WLKB desktop workbench: theme compiler + 18-page & 4-clock interactive simulator + one-click USB flasher).
 
 ---
 
 ## Quick Start
 
 1. **Ask your AI coding agent** after installing the skill:
-   > *"Design a Dieter Rams industrial matte-putty theme (`braun-putty`) for my WLKB BEAST 80 HUB with signal orange accents, crisp 1px dividers, and minimalist geometric icons. Validate it and show me the 6-page preview."*
+   > *"Design a Dieter Rams industrial matte-putty theme (`braun-putty`) for my WLKB BEAST 80 HUB with signal orange accents, crisp 1px dividers, minimalist geometric icons, and 4 matching custom watchfaces. Validate it and show me both the 6-page and 4-clock previews."*
 
 2. **The agent executes the bundled scripts automatically** (or you can run them manually from `skills/beast80-hub-theme/`):
    ```bash
-   # Scaffold a new Format-A theme
+   # Scaffold a new Format-A theme (includes starter 4-slot clock_faces.json)
    python scripts/init_theme.py --slug braun-putty --name "Braun Putty" --out ./my-themes --mode light
 
-   # Run offline static lint + 6-page headless Chromium preview
+   # Run offline static lint + headless Chromium 6-page & 4-clock previews
    python scripts/lint_and_preview.py ./my-themes/BEAST-HUB-V6.2-braun-putty
    ```
 
-3. **Compile to `.theme` hardware packages**:
-   - Open **`HubThemeBuilder.exe`**.
+3. **Compile, simulate & flash in `HubThemeStudio.exe`**:
+   - Open **`HubThemeStudio.exe`**.
    - Select `./my-themes/BEAST-HUB-V6.2-braun-putty` (or its `theme.json`).
-   - Pick `480x480` and/or `540x540`, click **Pack**, inspect the live firmware-decoded preview + MAD score, and flash to External Slot A or Slot B.
+   - Pick `480x480` and/or `540x540`, click **Pack**, test all 18 UI pages + 4 watchfaces & picker inside the live simulator, verify Flash (`<= 3.375 MiB`) and SDRAM Arena (`<= 1,408 KiB`), and flash to External Slot A or Slot B over USB.
 
 ---
 
 ## Format-A Theme Contract
 
-Every generated theme uses a strict separation between the **frozen V6.2 runtime** and your **editable skin layer**:
+Every generated theme uses a strict separation between the **frozen V6.2 runtime**, your **editable skin layer**, and your **4-slot watchface manifest**:
 
 ```text
 BEAST-HUB-V6.2-<slug>/
-├── theme.json                    # Metadata, optional font bindings, and packer hints
+├── theme.json                    # Metadata, optional font bindings, clock_faces link & packer hints
+├── clock_faces.json              # Optional 4-slot freeform watchface spec (beast-hub-clock-faces/v1)
 ├── preview/
-│   └── preview_6pages.png        # 6-page contact sheet for visual QA
+│   ├── preview_6pages.png        # 6-page UI contact sheet for visual QA
+│   └── preview_4clocks.png       # 2x2 4-watchface contact sheet (@ 10:10:36) when clock_faces.json exists
 └── BEAST-HUB-V6.2/
     ├── index.html                # <html data-look="<slug>">
     ├── app.js / styles.css / i18n.js / ...   (FROZEN core runtime — do not edit)
     ├── skin/
     │   ├── tokens.css            # Semantic CSS variables (colors, radii, borders, fonts)
     │   ├── overrides.css         # Page-scoped textures, bevels, shadows, float nav, hero
-    │   └── icons.js              # window.BEAST_SKIN hook (SVG icons, heroMarkup, albumArt, profile)
+    │   └── icons.js              # window.BEAST_SKIN hook (SVG icons, heroMarkup, albumArt, clockRoundMarkup)
     └── assets/                   # Local .svg/.png artwork & optional .ttf/.otf fonts (100% offline)
 ```
 
@@ -132,6 +136,7 @@ BEAST-HUB-V6.2-<slug>/
   "version": "1.0.0",
   "description": "Industrial matte-putty hardware aesthetic with signal orange accents.",
   "entry": "BEAST-HUB-V6.2/index.html",
+  "clock_faces": "clock_faces.json",
   "fonts": {
     "cjk": "",
     "ascii": ""
@@ -156,9 +161,9 @@ BEAST-HUB-V6.2-<slug>/
 | :--- | :--- |
 | Display Canvas | `480 x 480 px` design space (`58.3 x 58.3 mm` IPS LCD), auto-scaled to `540 x 540 px` |
 | Binary Format | `THPK` v1 (`HubThemeHeader 96 B`, `HubThemeTokens 160 B`, `HubThemeLayout 200 B`, `HubThemeLayoutExt 384 B`) |
-| Flash Slot Limit | `2.25 MiB` (`2,359,296 B`) per external slot (Slot A / Slot B), dual IEEE 802.3 CRC32 |
+| Flash Slot Limit | **`3.375 MiB`** (`3,538,944 B` / `0x00360000`) per external slot (Slot A / Slot B), dual IEEE 802.3 CRC32 |
 | SDRAM Arena Limit | `1,408 KiB` (`1,441,792 B`) two-segment static linear arena (`shell_resident + max(page_transient)`) |
-| Logical Assets & Fonts | Up to `108` logical asset slots (`RGB565` / `RGB565A8` / `A8` / `A4` + raw LZ4) & `12` XIP `lv_binfont` slots |
+| Logical Assets & Fonts | Up to **`113`** logical asset slots (`0x00..0x70`, including `0x6C..0x70` Clock4 `WFCE v1`/`CLPK` + `THUMBS`) & `12` XIP `lv_binfont` slots |
 | Network Policy | **100% offline** — external `http://` and `https://` URLs are forbidden |
 
 ---
@@ -174,20 +179,21 @@ wlkb-beast80-hub-skills/
 │       └── validate-skill.yml          # CI: frontmatter, line caps, self-containment & CLI smoke tests
 ├── evals/
 │   ├── trigger_cases.json              # Positive & negative skill trigger evaluation suite
-│   └── generation_prompts.md           # End-to-end theme generation benchmark prompts & rubric
+│   └── generation_prompts.md           # End-to-end theme & watchface generation benchmark prompts & rubric
 ├── skills/
 │   └── beast80-hub-theme/              # Self-contained installable Agent Skill
-│       ├── SKILL.md                    # Core workflow, Design Concept Card & Visual Self-Critique Loop
+│       ├── SKILL.md                    # Core workflow, Design Concept Card, Watchfaces & Visual QA Loop
 │       ├── references/
 │       │   ├── dom-contract.md         # Probed selectors, slicing rules & structural heuristics
-│       │   ├── firmware-limits.md      # Flash/SDRAM dual gates, binary structs & RGB565/LZ4 math
+│       │   ├── firmware-limits.md      # Flash/SDRAM dual gates, 113 slots & RGB565/LZ4 math
 │       │   ├── style-archetypes.md     # Verified palettes & geometry from all 10 official WLKB themes
-│       │   └── art-and-fonts.md        # window.BEAST_SKIN API, SVG sizing & 12-slot offline fonts
+│       │   ├── art-and-fonts.md        # window.BEAST_SKIN API, SVG sizing & 12-slot offline fonts
+│       │   └── watchfaces.md           # 4-slot freeform WFCE v1 watchface guide, schema & 4 JSON templates
 │       ├── assets/
 │       │   └── v62-starter/            # Clean, decoupled BEAST-HUB-V6.2 Format-A starter template
 │       └── scripts/
-│           ├── init_theme.py           # Zero-dependency Format-A theme scaffolder
-│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page contact-sheet generator
+│           ├── init_theme.py           # Zero-dependency Format-A theme & clock_faces.json scaffolder
+│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page & 4-clock preview generator
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
@@ -197,6 +203,6 @@ wlkb-beast80-hub-skills/
 
 ## Contributing & License
 
-Contributions—including skill improvements, new evaluation prompts, starter fixes, and documentation refinements—are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Contributions—including skill improvements, new watchface archetypes, evaluation prompts, starter fixes, and documentation refinements—are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 Released under the [MIT License](LICENSE) — Copyright (c) 2026 WLKB.

@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "beast80-hub-theme",
-      "description": "Design, scaffold, visually self-critique, and validate Format-A BEAST-HUB-V6.2 screen themes (480x480 / 540x540) ready for one-click compilation into hardware .theme packages by HubThemeBuilder.exe.",
+      "description": "Design, scaffold, visually self-critique, and validate Format-A BEAST-HUB-V6.2 screen themes and 4-slot WFCE watchfaces (480x480 / 540x540) ready for one-click compilation, 18-page + 4-clock simulation, and USB flashing via HubThemeStudio.exe.",
       "version": "6.2.0",
       "author": {
         "name": "WLKB"

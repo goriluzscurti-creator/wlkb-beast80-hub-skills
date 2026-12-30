@@ -97,7 +97,7 @@ jobs:
                           errors.append(f"Frontmatter metadata.{req_meta} expected '{expected}', got '{meta.get(req_meta)}'.")
 
           # 3. Validate references/*.md line counts <= 200
-          expected_refs = {"dom-contract.md", "firmware-limits.md", "style-archetypes.md", "art-and-fonts.md"}
+          expected_refs = {"dom-contract.md", "firmware-limits.md", "style-archetypes.md", "art-and-fonts.md", "watchfaces.md"}
           if not refs_dir.is_dir():
               errors.append("Missing skills/beast80-hub-theme/references/ directory.")
           else:
@@ -178,6 +178,7 @@ jobs:
 
           THEME_DIR="$TMP_DIR/BEAST-HUB-V6.2-ci-smoke"
           test -f "$THEME_DIR/theme.json"
+          test -f "$THEME_DIR/clock_faces.json"
           test -f "$THEME_DIR/BEAST-HUB-V6.2/index.html"
           test -f "$THEME_DIR/BEAST-HUB-V6.2/skin/tokens.css"
           test -f "$THEME_DIR/BEAST-HUB-V6.2/skin/overrides.css"
@@ -186,7 +187,22 @@ jobs:
           # Positive static lint test (must exit 0)
           python3 skills/beast80-hub-theme/scripts/lint_and_preview.py "$THEME_DIR" --no-browser
 
-          # Negative static lint test: external URL must fail non-zero
+          # Negative static lint test 1: invalid clock_faces.json widget type must fail non-zero
+          cp "$THEME_DIR/clock_faces.json" "$TMP_DIR/clock_faces.bak.json"
+          python3 -c '
+          import json, pathlib
+          p = pathlib.Path("'"$THEME_DIR"'/clock_faces.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          d["faces"][0]["widgets"][0]["type"] = "bogus_widget"
+          p.write_text(json.dumps(d), encoding="utf-8")
+          '
+          if python3 skills/beast80-hub-theme/scripts/lint_and_preview.py "$THEME_DIR" --no-browser; then
+            echo "::error::lint_and_preview.py unexpectedly passed with an invalid clock_faces.json widget type."
+            exit 1
+          fi
+          mv "$TMP_DIR/clock_faces.bak.json" "$THEME_DIR/clock_faces.json"
+
+          # Negative static lint test 2: external URL must fail non-zero
           printf '\n/* ci negative test */\n@import url("https://fonts.googleapis.com/css2?family=Inter");\n' \
             >> "$THEME_DIR/BEAST-HUB-V6.2/skin/tokens.css"
           if python3 skills/beast80-hub-theme/scripts/lint_and_preview.py "$THEME_DIR" --no-browser; then

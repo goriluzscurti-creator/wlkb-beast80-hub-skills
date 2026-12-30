@@ -87,6 +87,18 @@ window.BEAST_SKIN = (() => {
       </svg>`;
     },
 
+    /**
+     * Optional custom markup for the HTML round watchface (.clock-art.round).
+     * Return "" to keep the built-in Round Candy dial. When customizing, append
+     * `hands` (or your own .hand.hour-arm/.min-arm/.sec-arm elements) so live
+     * ticking continues to work. For full 4-slot freeform hardware watchfaces,
+     * configure clock_faces.json (schema: "beast-hub-clock-faces/v1").
+     */
+    clockRoundMarkup(hands) {
+      void hands;
+      return '';
+    },
+
     /** Optional decorative badge appended inside the Home caption label. */
     homeCaptionBadge: '',
 

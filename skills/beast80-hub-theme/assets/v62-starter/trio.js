@@ -3,6 +3,8 @@ const TrioFaces = (() => {
   const hands = '<div class="hand hour-arm"></div><div class="hand min-arm"></div><div class="hand sec-arm"></div><span class="axle"></span>';
 
   function round() {
+    const custom = window.BEAST_SKIN?.clockRoundMarkup?.(hands);
+    if (custom) return custom;
     const nine = 'M335 472 C377 472 410 501 410 542 Q410 568 383 602 L350 644 Q339 656 325 654 C301 653 291 626 306 607 L315 598 C282 594 260 575 260 541 C260 501 293 472 335 472Z M335 525 C309 525 309 563 335 563 C360 563 360 525 335 525Z';
     return `<svg class="face-svg" aria-hidden="true" viewBox="220 244 640 640" fill="currentColor" fill-rule="evenodd">
       <path d="M454 369 Q444 376 433 373 C415 368 411 344 427 331 L467 303 C489 287 514 299 514 326 V446 C514 487 454 487 454 446Z"/>

@@ -22,7 +22,10 @@ window.BEAST_SKIN = {
   // 4) Optional custom artwork rendered inside .album-art (93x93 default)
   albumArt() { /* return '<svg viewBox="0 0 96 96">...</svg>' or '' */ },
 
-  // 5) Optional small decorative SVG snippets (string or empty string '')
+  // 5) Optional custom markup for HTML round clock face (.clock-art.round); append `hands` to keep live hands
+  clockRoundMarkup(hands) { /* return '<svg class="face-svg" ...>...</svg>' + hands or '' */ },
+
+  // 6) Optional small decorative SVG snippets (string or empty string '')
   homeCaptionBadge: '',
   titleBadge: '',
   slidersIcon: '',
@@ -53,7 +56,7 @@ Frozen `styles.css` caps `.keyboard-art` (the container wrapping docked `heroMar
 
 ---
 
-## 2. SVG Icon & Sprite Sizing for `HubThemeBuilder.exe`
+## 2. SVG Icon & Sprite Sizing for `HubThemeStudio.exe`
 
 The packer slices each icon element via headless Chromium onto a transparent canvas, crops to its non-zero alpha bounding box, and fits it proportionally into these 480-space maximum bounds (auto-scaled `1.125x` on `540x540`):
 
@@ -77,7 +80,7 @@ The packer slices each icon element via headless Chromium onto a transparent can
 ## 3. Local Raster Images (`BEAST-HUB-V6.2/assets/`)
 
 - **Hero illustrations**: Keep source PNGs at `<= 960 x 480 px` (2x of 480 space) with clean alpha transparency and zero outer empty padding. Place the focal artwork on the right side of `.dock-main` so the left text column (`.caption`, `.profile-name`, `.micro`) remains completely readable.
-- **Background patterns**: Prefer pure CSS gradients or tiny inline/local SVG patterns over full-screen photographic PNGs. If you include a raster background, keep it `480x480` or `540x540` PNG with smooth tonal areas (avoid film-grain noise that bloats LZ4).
+- **Watchface artwork (`clock_faces.json`)**: Store watchface dial PNG/SVG backgrounds, hand sprites, and icons under `BEAST-HUB-V6.2/assets/` (for example `assets/clock-bg-0.png` or `assets/clock-dial.svg`) and reference them with relative paths; see `references/watchfaces.md` for full 4-slot `WFCE v1` authoring.
 - **Relative paths**:
   - Inside `skin/tokens.css` or `skin/overrides.css`: reference `assets/` as `url("../assets/filename.png")`.
   - Inside `skin/icons.js` (injected into `index.html` DOM): reference `assets/` as `assets/filename.png`.
@@ -87,13 +90,13 @@ The packer slices each icon element via headless Chromium onto a transparent can
 
 ## 4. Offline Font Pipeline & 12-Slot XIP `lv_binfont` Baking
 
-`HubThemeBuilder.exe` bakes **12 uncompressed 4-bpp XIP `lv_binfont` tables** directly from TrueType/OpenType fonts (zero Node.js required; runs offline in pure Python):
+`HubThemeStudio.exe` bakes **12 uncompressed 4-bpp XIP `lv_binfont` tables** directly from TrueType/OpenType fonts (zero Node.js required; runs offline in pure Python):
 
 - **9 Multi-Language UI Slots**: `12, 14, 16, 20, 22, 24 px` (full I18n set: ASCII + 512+ CJK & UI symbols), `28` (default `26 px` big page titles), `32 px` (stat/telemetry text), and `46 px` (Hero profile heading).
 - **3 Numeric / Display Slots**: `NUM_SM` (`12 px` ASCII), `NUM_MD` (`28–48 px`, Home RT/Hz stats), and `NUM_LG` (`22 px`, keyboard actuation `mm` readouts).
 
-### Font Resolution Priority in `HubThemeBuilder.exe`
-1. **User GUI/CLI override** (if user manually picks a font in `HubThemeBuilder.exe`).
+### Font Resolution Priority in `HubThemeStudio.exe`
+1. **User GUI/CLI override** (if user manually picks a font in `HubThemeStudio.exe`).
 2. **`theme.json` declaration**: `"fonts": { "cjk": "assets/...", "ascii": "assets/..." }` (resolved relative to `BEAST-HUB-V6.2/` or the Format-A root).
 3. **Auto-scan `BEAST-HUB-V6.2/assets/*.ttf|*.otf`**: Inspects each font's `cmap` automatically—fonts containing CJK (`U+4E00..U+9FFF`) map to `cjk`; fonts with digits `0-9` and no CJK map to `ascii` (display/numeral font).
 4. **CSS `font-family` keyword fallback**: Matches system fonts (`YouYuan`, `MiSans`, `Noto Sans SC`, `Microsoft YaHei` for CJK; `Consolas`, `Impact`, `Outfit`, `Bahnschrift`, `Arial`, `Trebuchet MS`, `Segoe UI` for ASCII/numerals).

@@ -3,14 +3,15 @@
 
 Creates:
   <out>/BEAST-HUB-V6.2-<slug>/
-    ├── theme.json
+    ├── theme.json              (manifest, font bindings, clock_faces link & packer hints)
+    ├── clock_faces.json        (4-slot freeform WFCE v1 watchfaces; omit with --no-clock-faces)
     ├── preview/
     └── BEAST-HUB-V6.2/
         ├── index.html          (frozen V6.2 runtime + data-look="<slug>")
         ├── skin/
         │   ├── tokens.css      (semantic palette & geometry tokens)
         │   ├── overrides.css   (custom layout, borders, textures, nav)
-        │   └── icons.js        (window.BEAST_SKIN SVG icons & hero hooks)
+        │   └── icons.js        (window.BEAST_SKIN SVG icons, hero & clockRoundMarkup hooks)
         └── assets/             (local images & optional .ttf/.otf fonts)
 
 Zero third-party dependencies (Python 3.9+ stdlib only).
@@ -163,6 +164,391 @@ def patch_driver_html(html_text: str, slug: str, name: str) -> str:
     return out
 
 
+def build_default_clock_faces(*, mode: str) -> dict:
+    """Build a clean, cohesive 4-slot WFCE v1 starter clock_faces.json."""
+    if mode == "light":
+        bg = "#F6F4EF"
+        bg_top = "#FAF8F4"
+        bg_bot = "#EAE4D8"
+        card = "#FFFFFF"
+        card2 = "#EDE9E0"
+        border = "#D6CEC0"
+        fg = "#1B2028"
+        dim = "#646D7A"
+        accent = "#0F766E"
+        accent2 = "#D97706"
+        track = "#DDD6C8"
+    else:
+        bg = "#0E1318"
+        bg_top = "#18212C"
+        bg_bot = "#0B0F14"
+        card = "#161E26"
+        card2 = "#111820"
+        border = "#283543"
+        fg = "#F1F5F9"
+        dim = "#8C9BA8"
+        accent = "#F59E0B"
+        accent2 = "#34D399"
+        track = "#232F3B"
+
+    return {
+        "schema": "beast-hub-clock-faces/v1",
+        "faces": [
+            {
+                "slot": 0,
+                "name": "Classic Dial",
+                "mode": "wfce",
+                "bg_color": bg,
+                "smooth_second": True,
+                "supports_12h": True,
+                "widgets": [
+                    {
+                        "type": "bg_image",
+                        "gradient": {
+                            "type": "radial",
+                            "from": bg_top,
+                            "to": bg_bot,
+                        },
+                    },
+                    {
+                        "type": "static_image",
+                        "cx": 240,
+                        "cy": 240,
+                        "shape": "ticks",
+                        "diameter": 436,
+                        "count": 60,
+                        "major_every": 5,
+                        "length": 10,
+                        "major_length": 22,
+                        "width": 2,
+                        "major_width": 5,
+                        "color": dim,
+                        "major_color": fg,
+                    },
+                    {
+                        "type": "static_image",
+                        "cx": 240,
+                        "cy": 334,
+                        "shape": "rounded_rect",
+                        "w": 164,
+                        "h": 34,
+                        "radius": 17,
+                        "color": card,
+                        "border_color": border,
+                        "border_width": 1,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "date_week",
+                        "x": 240,
+                        "y": 324,
+                        "size": 16,
+                        "align": "center",
+                        "color": fg,
+                        "format": "auto",
+                    },
+                    {
+                        "type": "analog_hand",
+                        "source": "hour",
+                        "x": 240,
+                        "y": 240,
+                        "style": "taper",
+                        "length": 116,
+                        "tail": 24,
+                        "width": 14,
+                        "tip_width": 8,
+                        "color": fg,
+                        "radius": 4,
+                    },
+                    {
+                        "type": "analog_hand",
+                        "source": "minute",
+                        "x": 240,
+                        "y": 240,
+                        "style": "taper",
+                        "length": 166,
+                        "tail": 28,
+                        "width": 10,
+                        "tip_width": 5,
+                        "color": fg,
+                        "radius": 4,
+                        "smooth": True,
+                    },
+                    {
+                        "type": "analog_hand",
+                        "source": "second",
+                        "x": 240,
+                        "y": 240,
+                        "style": "lollipop",
+                        "length": 184,
+                        "tail": 40,
+                        "width": 3,
+                        "color": accent,
+                        "smooth": True,
+                    },
+                    {
+                        "type": "static_image",
+                        "cx": 240,
+                        "cy": 240,
+                        "shape": "circle",
+                        "radius": 10,
+                        "color": bg,
+                        "border_color": accent,
+                        "border_width": 4,
+                    },
+                ],
+            },
+            {
+                "slot": 1,
+                "name": "Poster Digits",
+                "mode": "wfce",
+                "bg_color": bg,
+                "smooth_second": False,
+                "supports_12h": True,
+                "widgets": [
+                    {
+                        "type": "bg_image",
+                        "gradient": {
+                            "type": "linear",
+                            "from": bg_top,
+                            "to": bg_bot,
+                            "angle": 180,
+                        },
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "date_week",
+                        "x": 240,
+                        "y": 54,
+                        "size": 22,
+                        "align": "center",
+                        "color": dim,
+                        "format": "verbose",
+                    },
+                    {
+                        "type": "img_digits",
+                        "source": "hour",
+                        "x": 240,
+                        "y": 104,
+                        "size": 124,
+                        "align": "center",
+                        "gap": 10,
+                        "leading_zero": True,
+                        "mono": True,
+                        "color": fg,
+                    },
+                    {
+                        "type": "img_digits",
+                        "source": "minute",
+                        "x": 240,
+                        "y": 244,
+                        "size": 124,
+                        "align": "center",
+                        "gap": 10,
+                        "leading_zero": True,
+                        "mono": True,
+                        "color": accent,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "ampm",
+                        "x": 384,
+                        "y": 118,
+                        "size": 18,
+                        "align": "left",
+                        "color": dim,
+                        "hide_in_24h": True,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "battery",
+                        "x": 240,
+                        "y": 402,
+                        "size": 18,
+                        "align": "center",
+                        "color": dim,
+                        "format": "verbose",
+                    },
+                ],
+            },
+            {
+                "slot": 2,
+                "name": "Dual Telemetry",
+                "mode": "wfce",
+                "bg_color": bg,
+                "smooth_second": True,
+                "supports_12h": True,
+                "widgets": [
+                    {
+                        "type": "arc_progress",
+                        "source": "second",
+                        "x": 240,
+                        "y": 240,
+                        "diameter": 430,
+                        "thickness": 14,
+                        "start_angle": 270,
+                        "sweep_angle": 360,
+                        "color": accent,
+                        "bg_color": track,
+                        "rounded": True,
+                        "smooth": True,
+                    },
+                    {
+                        "type": "arc_progress",
+                        "source": "battery",
+                        "x": 240,
+                        "y": 240,
+                        "diameter": 378,
+                        "thickness": 10,
+                        "start_angle": 270,
+                        "sweep_angle": 360,
+                        "color": accent2,
+                        "bg_color": track,
+                        "rounded": True,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "weekday",
+                        "x": 240,
+                        "y": 122,
+                        "size": 20,
+                        "align": "center",
+                        "color": dim,
+                        "format": "verbose",
+                    },
+                    {
+                        "type": "img_digits",
+                        "source": "time_hhmm",
+                        "x": 240,
+                        "y": 176,
+                        "size": 88,
+                        "align": "center",
+                        "gap": 6,
+                        "leading_zero": True,
+                        "mono": True,
+                        "color": fg,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "second",
+                        "x": 240,
+                        "y": 284,
+                        "size": 28,
+                        "align": "center",
+                        "color": accent,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "date_mmdd",
+                        "x": 180,
+                        "y": 336,
+                        "size": 18,
+                        "align": "center",
+                        "color": fg,
+                        "format": "auto",
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "battery",
+                        "x": 300,
+                        "y": 336,
+                        "size": 18,
+                        "align": "center",
+                        "color": accent2,
+                        "format": "auto",
+                    },
+                ],
+            },
+            {
+                "slot": 3,
+                "name": "Minimal Calendar",
+                "mode": "wfce",
+                "bg_color": bg,
+                "smooth_second": False,
+                "supports_12h": True,
+                "widgets": [
+                    {
+                        "type": "static_image",
+                        "cx": 240,
+                        "cy": 84,
+                        "shape": "rounded_rect",
+                        "w": 396,
+                        "h": 72,
+                        "radius": 18,
+                        "color": card,
+                        "border_color": border,
+                        "border_width": 1,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "date_full",
+                        "x": 66,
+                        "y": 72,
+                        "size": 22,
+                        "align": "left",
+                        "color": fg,
+                        "format": "auto",
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "weekday",
+                        "x": 414,
+                        "y": 72,
+                        "size": 22,
+                        "align": "right",
+                        "color": accent,
+                        "format": "auto",
+                    },
+                    {
+                        "type": "img_digits",
+                        "source": "time_hhmm",
+                        "x": 240,
+                        "y": 176,
+                        "size": 106,
+                        "align": "center",
+                        "gap": 6,
+                        "leading_zero": True,
+                        "mono": True,
+                        "color": fg,
+                    },
+                    {
+                        "type": "static_image",
+                        "cx": 240,
+                        "cy": 362,
+                        "shape": "rounded_rect",
+                        "w": 396,
+                        "h": 64,
+                        "radius": 16,
+                        "color": card2,
+                        "border_color": border,
+                        "border_width": 1,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "ampm",
+                        "x": 68,
+                        "y": 350,
+                        "size": 20,
+                        "align": "left",
+                        "color": dim,
+                        "hide_in_24h": False,
+                    },
+                    {
+                        "type": "text_label",
+                        "source": "battery",
+                        "x": 412,
+                        "y": 350,
+                        "size": 20,
+                        "align": "right",
+                        "color": accent,
+                        "format": "verbose",
+                    },
+                ],
+            },
+        ],
+    }
+
+
 def build_manifest(
     *,
     slug: str,
@@ -170,8 +556,9 @@ def build_manifest(
     author: str,
     description: str,
     mode: str,
+    include_clock_faces: bool = True,
 ) -> dict:
-    return {
+    manifest: dict = {
         "schema": "beast-hub-theme/v6.2",
         "slug": slug,
         "name": name,
@@ -179,20 +566,23 @@ def build_manifest(
         "version": "1.0.0",
         "description": description,
         "entry": "BEAST-HUB-V6.2/index.html",
-        "fonts": {
-            "cjk": "",
-            "ascii": "",
-        },
-        "hints": {
-            "mode": mode,
-            "nav_style": "auto",
-            "switch_shape": "auto",
-            "slider_shape": "auto",
-            "tile_pattern": "auto",
-            "profile_accent": "auto",
-            "settings_cards": "auto",
-        },
     }
+    if include_clock_faces:
+        manifest["clock_faces"] = "clock_faces.json"
+    manifest["fonts"] = {
+        "cjk": "",
+        "ascii": "",
+    }
+    manifest["hints"] = {
+        "mode": mode,
+        "nav_style": "auto",
+        "switch_shape": "auto",
+        "slider_shape": "auto",
+        "tile_pattern": "auto",
+        "profile_accent": "auto",
+        "settings_cards": "auto",
+    }
+    return manifest
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -231,6 +621,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Initial light/dark palette mode and theme.json hint (default: auto).",
     )
     parser.add_argument(
+        "--no-clock-faces",
+        action="store_true",
+        help="Skip generating starter clock_faces.json (omit 4-slot WFCE watchface config).",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="Overwrite the destination folder if it already exists.",
@@ -253,6 +648,7 @@ def main(argv: list[str] | None = None) -> int:
     name = args.name.strip() or default_display_name(slug)
     author = args.author.strip() or "community"
     description = args.description.strip() or f"Custom {name} theme for WLKB BEAST 80 HUB (V6.2)."
+    include_clock_faces = not args.no_clock_faces
 
     script_dir = Path(__file__).resolve().parent
     starter_dir = script_dir.parent / "assets" / "v62-starter"
@@ -317,6 +713,7 @@ def main(argv: list[str] | None = None) -> int:
         author=author,
         description=description,
         mode=args.mode,
+        include_clock_faces=include_clock_faces,
     )
     manifest_path = theme_root / "theme.json"
     manifest_path.write_text(
@@ -324,15 +721,29 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
 
+    clock_faces_path: Path | None = None
+    if include_clock_faces:
+        clock_faces_path = theme_root / "clock_faces.json"
+        clock_faces_data = build_default_clock_faces(mode=args.mode)
+        clock_faces_path.write_text(
+            json.dumps(clock_faces_data, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
     print(f"Created Format-A V6.2 theme: {theme_root}")
-    print(f"  Manifest : {manifest_path}")
-    print(f"  Entry    : {index_path}")
-    print(f"  Skin dir : {web_dir / 'skin'}")
-    print(f"  Mode hint: {args.mode}")
+    print(f"  Manifest  : {manifest_path}")
+    if clock_faces_path is not None:
+        print(f"  Watchfaces: {clock_faces_path} (4 starter WFCE v1 slots)")
+    print(f"  Entry     : {index_path}")
+    print(f"  Skin dir  : {web_dir / 'skin'}")
+    print(f"  Mode hint : {args.mode}")
     print()
     print("Next steps:")
-    print("  1. Customize skin/tokens.css, skin/overrides.css, and skin/icons.js")
-    print(f'  2. Lint & render 6-page preview: python "{script_dir / "lint_and_preview.py"}" "{theme_root}"')
+    print("  1. Customize skin/tokens.css, skin/overrides.css, skin/icons.js, and clock_faces.json")
+    print(
+        f'  2. Lint & render previews (6 UI pages + 4 watchfaces): '
+        f'python "{script_dir / "lint_and_preview.py"}" "{theme_root}"'
+    )
     return 0
 
 
