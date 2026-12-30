@@ -1,0 +1,196 @@
+name: Validate WLKB BEAST 80 HUB Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate SKILL.md frontmatter, line budgets, self-containment, and manifests
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          repo = pathlib.Path(".").resolve()
+          skill_dir = repo / "skills" / "beast80-hub-theme"
+          skill_md = skill_dir / "SKILL.md"
+          refs_dir = skill_dir / "references"
+          errors = []
+
+          # 1. No README.md inside skill directory
+          if (skill_dir / "README.md").exists():
+              errors.append("skills/beast80-hub-theme/README.md must not exist (keep README.md at repo root only).")
+
+          # 2. Parse SKILL.md YAML frontmatter (stdlib-only parser for flat + nested metadata block)
+          if not skill_md.is_file():
+              errors.append("Missing skills/beast80-hub-theme/SKILL.md")
+          else:
+              raw = skill_md.read_text(encoding="utf-8")
+              lines = raw.splitlines()
+              if len(lines) >= 500:
+                  errors.append(f"SKILL.md has {len(lines)} lines (must be strictly < 500 lines).")
+              if not (240 <= len(lines) <= 380):
+                  print(f"::warning::SKILL.md line count is {len(lines)} (target range: 240-380).")
+
+              m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", raw, re.S)
+              if not m:
+                  errors.append("SKILL.md is missing valid YAML frontmatter delimited by ---.")
+              else:
+                  fm_text = m.group(1)
+                  fm = {}
+                  meta = {}
+                  in_meta = False
+                  for ln in fm_text.splitlines():
+                      if not ln.strip() or ln.lstrip().startswith("#"):
+                          continue
+                      if ln.startswith("  ") and in_meta:
+                          km = re.match(r"^\s+([A-Za-z0-9_-]+)\s*:\s*(.*)$", ln)
+                          if km:
+                              meta[km.group(1)] = km.group(2).strip().strip('"').strip("'")
+                          continue
+                      in_meta = False
+                      kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", ln)
+                      if kv:
+                          key, val = kv.group(1), kv.group(2).strip().strip('"').strip("'")
+                          if key == "metadata" and val == "":
+                              in_meta = True
+                          else:
+                              fm[key] = val
+
+                  if fm.get("name") != skill_dir.name:
+                      errors.append(f"Frontmatter name '{fm.get('name')}' must match folder '{skill_dir.name}'.")
+                  desc = fm.get("description", "")
+                  if not desc:
+                      errors.append("Frontmatter description is missing.")
+                  elif len(desc) > 1024:
+                      errors.append(f"Frontmatter description is {len(desc)} chars (max 1024).")
+                  if "do not use" not in desc.lower():
+                      errors.append("Frontmatter description should include explicit negative triggers ('Do not use...').")
+                  if fm.get("license") != "MIT":
+                      errors.append(f"Frontmatter license should be 'MIT', got '{fm.get('license')}'.")
+                  compat = fm.get("compatibility", "")
+                  if not compat:
+                      errors.append("Frontmatter compatibility is missing.")
+                  elif len(compat) > 500:
+                      errors.append(f"Frontmatter compatibility is {len(compat)} chars (max 500).")
+                  for req_meta, expected in (
+                      ("author", "WLKB"),
+                      ("version", "6.2.0"),
+                      ("architecture", "BEAST-HUB-V6.2"),
+                      ("format", "Format-A"),
+                  ):
+                      if meta.get(req_meta) != expected:
+                          errors.append(f"Frontmatter metadata.{req_meta} expected '{expected}', got '{meta.get(req_meta)}'.")
+
+          # 3. Validate references/*.md line counts <= 200
+          expected_refs = {"dom-contract.md", "firmware-limits.md", "style-archetypes.md", "art-and-fonts.md"}
+          if not refs_dir.is_dir():
+              errors.append("Missing skills/beast80-hub-theme/references/ directory.")
+          else:
+              found_refs = {p.name for p in refs_dir.glob("*.md")}
+              missing_refs = sorted(expected_refs - found_refs)
+              if missing_refs:
+                  errors.append(f"Missing required reference docs: {missing_refs}")
+              for ref_file in sorted(refs_dir.glob("*.md")):
+                  rcnt = len(ref_file.read_text(encoding="utf-8").splitlines())
+                  if rcnt > 200:
+                      errors.append(f"{ref_file.relative_to(repo)} has {rcnt} lines (max 200).")
+
+          # 4. Self-containment check inside skills/beast80-hub-theme/ (no escaping paths)
+          for md_file in [skill_md] + sorted(refs_dir.glob("*.md")):
+              if not md_file.is_file():
+                  continue
+              text = md_file.read_text(encoding="utf-8")
+              if "../../" in text:
+                  errors.append(f"{md_file.relative_to(repo)} contains '../../' escaping skill directory.")
+              for link_target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", text):
+                  t = link_target.strip()
+                  if t.startswith(("http://", "https://", "#", "mailto:")):
+                      continue
+                  clean_t = t.split("#", 1)[0]
+                  if not clean_t:
+                      continue
+                  resolved = (md_file.parent / clean_t).resolve()
+                  try:
+                      resolved.relative_to(skill_dir.resolve())
+                  except ValueError:
+                      errors.append(f"{md_file.relative_to(repo)} link '{t}' escapes skills/beast80-hub-theme/.")
+
+          # 5. Validate JSON manifests & marketplace paths
+          mp_path = repo / ".claude-plugin" / "marketplace.json"
+          if not mp_path.is_file():
+              errors.append("Missing .claude-plugin/marketplace.json")
+          else:
+              mp = json.loads(mp_path.read_text(encoding="utf-8"))
+              plugins = mp.get("plugins", [])
+              if not plugins:
+                  errors.append("marketplace.json must declare at least one plugin.")
+              else:
+                  for pl in plugins:
+                      for sp in pl.get("skills", []):
+                          if not (repo / sp).is_dir():
+                              errors.append(f"marketplace.json skill path does not exist: {sp}")
+
+          eval_path = repo / "evals" / "trigger_cases.json"
+          if not eval_path.is_file():
+              errors.append("Missing evals/trigger_cases.json")
+          else:
+              ev = json.loads(eval_path.read_text(encoding="utf-8"))
+              cases = ev.get("cases", [])
+              pos = [c for c in cases if c.get("should_trigger") is True]
+              neg = [c for c in cases if c.get("should_trigger") is False]
+              if len(pos) < 5 or len(neg) < 5:
+                  errors.append(f"trigger_cases.json needs >=5 positive and >=5 negative cases (got +{len(pos)} / -{len(neg)}).")
+
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+          print("Skill structure, frontmatter, line limits, self-containment, and JSON manifests PASSED.")
+          PY
+
+      - name: Smoke-test init_theme.py and lint_and_preview.py (--no-browser)
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          python3 skills/beast80-hub-theme/scripts/init_theme.py \
+            --slug ci-smoke \
+            --name "CI Smoke Theme" \
+            --out "$TMP_DIR" \
+            --author "ci-bot" \
+            --mode light
+
+          THEME_DIR="$TMP_DIR/BEAST-HUB-V6.2-ci-smoke"
+          test -f "$THEME_DIR/theme.json"
+          test -f "$THEME_DIR/BEAST-HUB-V6.2/index.html"
+          test -f "$THEME_DIR/BEAST-HUB-V6.2/skin/tokens.css"
+          test -f "$THEME_DIR/BEAST-HUB-V6.2/skin/overrides.css"
+          test -f "$THEME_DIR/BEAST-HUB-V6.2/skin/icons.js"
+
+          # Positive static lint test (must exit 0)
+          python3 skills/beast80-hub-theme/scripts/lint_and_preview.py "$THEME_DIR" --no-browser
+
+          # Negative static lint test: external URL must fail non-zero
+          printf '\n/* ci negative test */\n@import url("https://fonts.googleapis.com/css2?family=Inter");\n' \
+            >> "$THEME_DIR/BEAST-HUB-V6.2/skin/tokens.css"
+          if python3 skills/beast80-hub-theme/scripts/lint_and_preview.py "$THEME_DIR" --no-browser; then
+            echo "::error::lint_and_preview.py unexpectedly passed when an external https:// URL was injected."
+            exit 1
+          fi
+          echo "Positive and negative CLI smoke tests PASSED."

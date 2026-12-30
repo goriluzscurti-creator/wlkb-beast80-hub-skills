@@ -1,0 +1,134 @@
+{
+  "schema": "agent-skill-trigger-eval/v1",
+  "skill": "beast80-hub-theme",
+  "version": "6.2.0",
+  "description": "Precision and recall evaluation cases verifying when the beast80-hub-theme skill should and should not activate.",
+  "cases": [
+    {
+      "id": "pos-01-new-theme-bauhaus",
+      "prompt": "Create a Swiss Bauhaus grid theme for my WLKB BEAST 80 HUB screen with primary red, cobalt blue, ochre yellow, crisp 2px black borders, and square toggle switches.",
+      "should_trigger": true,
+      "category": "new_theme_design",
+      "rationale": "Direct request to design a custom WLKB BEAST 80 HUB LCD theme."
+    },
+    {
+      "id": "pos-02-retro-pixel-skin",
+      "prompt": "Build a retro 16-bit amber CRT oscilloscope skin for the BEAST 80 keyboard 480x480 display ready to pack in HubThemeBuilder.exe.",
+      "should_trigger": true,
+      "category": "new_theme_design",
+      "rationale": "Explicitly targets the BEAST 80 480x480 display and HubThemeBuilder.exe pipeline."
+    },
+    {
+      "id": "pos-03-cozy-illustrated",
+      "prompt": "Design a warm matcha and hinoki teahouse UI theme for BEAST-HUB-V6.2 with a floating bottom nav bar and custom minimalist SVG app icons.",
+      "should_trigger": true,
+      "category": "new_theme_design",
+      "rationale": "References BEAST-HUB-V6.2 architecture, floating nav, and custom SVG icons."
+    },
+    {
+      "id": "pos-04-format-a-scaffold",
+      "prompt": "Scaffold a new Format-A BEAST 80 HUB theme folder called arctic-steel and configure theme.json hints for dark mode with card-style settings rows.",
+      "should_trigger": true,
+      "category": "scaffolding",
+      "rationale": "Requests Format-A scaffolding and theme.json configuration."
+    },
+    {
+      "id": "pos-05-restyle-existing",
+      "prompt": "Restyle my existing BEAST-HUB-V6.2-sunset theme to improve contrast on the keyboard actuation sliders and replace the generic album art with a custom vinyl record SVG.",
+      "should_trigger": true,
+      "category": "restyle_and_polish",
+      "rationale": "Customizing skin CSS and window.BEAST_SKIN albumArt for an existing V6.2 theme."
+    },
+    {
+      "id": "pos-06-lint-and-preview",
+      "prompt": "Run the linter and render the 6-page preview contact sheet for my BEAST 80 HUB skin, then fix any contrast or clipping issues you see.",
+      "should_trigger": true,
+      "category": "validation_and_qa",
+      "rationale": "Requests lint_and_preview.py execution and visual self-critique loop."
+    },
+    {
+      "id": "pos-07-custom-font-bundling",
+      "prompt": "How do I bundle a pixel numeral .ttf font inside my BEAST 80 HUB Format-A theme so HubThemeBuilder bakes it cleanly without external Google Fonts URLs?",
+      "should_trigger": true,
+      "category": "fonts_and_assets",
+      "rationale": "Asks about Format-A offline font bundling and HubThemeBuilder font baking."
+    },
+    {
+      "id": "pos-08-arena-flash-budget",
+      "prompt": "My custom BEAST 80 HUB theme is getting close to the 1408 KiB SDRAM Arena limit at 540x540. Which CSS backgrounds or assets should I simplify so it compiles cleanly?",
+      "should_trigger": true,
+      "category": "hardware_budget",
+      "rationale": "Directly concerns BEAST 80 HUB theme asset optimization under firmware-limits.md."
+    },
+    {
+      "id": "pos-09-beast-skin-icons",
+      "prompt": "Write a window.BEAST_SKIN icons.js pack with crisp geometric icons for all 4 nav tabs and 12 app tiles in my WLKB BEAST 80 HUB theme.",
+      "should_trigger": true,
+      "category": "icons_and_hooks",
+      "rationale": "Explicitly targets the window.BEAST_SKIN hook contract."
+    },
+    {
+      "id": "pos-10-minimalist-dark-monochrome",
+      "prompt": "Make me a stark Dieter Rams inspired dark anodized aluminum skin for my WLKB Beast 80 keyboard screen.",
+      "should_trigger": true,
+      "category": "new_theme_design",
+      "rationale": "Natural user phrasing asking for a WLKB Beast 80 keyboard screen skin."
+    },
+    {
+      "id": "neg-01-stm32-firmware-c",
+      "prompt": "Fix the DMA transfer race condition in CustomerUI_ThemePack.c on the STM32H7 firmware where LVGL freezes when switching external flash slots.",
+      "should_trigger": false,
+      "category": "embedded_firmware",
+      "rationale": "Embedded C/LVGL/STM32 firmware debugging is explicitly out of scope."
+    },
+    {
+      "id": "neg-02-usb-hid-flashing",
+      "prompt": "Write a Python script using hidapi to reverse engineer the USB HID packet protocol for flashing firmware onto a keyboard.",
+      "should_trigger": false,
+      "category": "usb_hid_protocol",
+      "rationale": "USB HID protocol engineering is explicitly excluded."
+    },
+    {
+      "id": "neg-03-generic-web-app",
+      "prompt": "Design a responsive 480px mobile-first React and Tailwind CSS music player web app with dark mode toggle.",
+      "should_trigger": false,
+      "category": "generic_web_dev",
+      "rationale": "Generic web application unrelated to WLKB BEAST 80 HUB Format-A themes."
+    },
+    {
+      "id": "neg-04-qmk-keymap",
+      "prompt": "Help me configure tap-dance macros and rapid trigger layers in my QMK/VIA keymap.c for an 80% mechanical keyboard.",
+      "should_trigger": false,
+      "category": "keyboard_firmware_keymap",
+      "rationale": "QMK/VIA keymap firmware editing is not a BEAST 80 HUB screen skin task."
+    },
+    {
+      "id": "neg-05-other-keyboard-oled",
+      "prompt": "Generate a 128x40 monochrome GIF animation for my SteelSeries Apex Pro OLED keyboard display.",
+      "should_trigger": false,
+      "category": "non_wlkb_hardware",
+      "rationale": "Targets a non-WLKB keyboard display with incompatible resolution and format."
+    },
+    {
+      "id": "neg-06-esp32-lvgl-project",
+      "prompt": "How do I use lv_font_conv to generate a C array font for my ESP32-S3 round smartwatch project in LVGL 9?",
+      "should_trigger": false,
+      "category": "unrelated_lvgl",
+      "rationale": "Unrelated ESP32 LVGL embedded project, not a BEAST-HUB-V6.2 theme."
+    },
+    {
+      "id": "neg-07-css-marketing-page",
+      "prompt": "Build a Bauhaus-styled landing page in HTML and CSS to showcase a mechanical keyboard Kickstarter campaign.",
+      "should_trigger": false,
+      "category": "marketing_website",
+      "rationale": "Marketing website rather than an on-device BEAST 80 HUB LCD theme."
+    },
+    {
+      "id": "neg-08-rtos-watchdog",
+      "prompt": "Debug why FreeRTOS watchdog resets the MCU during QSPI external flash erase on our keyboard hub.",
+      "should_trigger": false,
+      "category": "rtos_debugging",
+      "rationale": "RTOS/QSPI hardware debugging is outside the theme skill scope."
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+/* ============================================================================
+ * BEAST HUB V6.2 — Editable Semantic Design Tokens
+ * ----------------------------------------------------------------------------
+ * Edit the palette, borders, radii, and typography variables below first.
+ * Changing these custom properties updates all 6 core HUB screens consistently
+ * (Home, Keyboard, Media, Apps, Lighting, Settings) and secondary views.
+ *
+ * IMPORTANT: Never reference external http:// or https:// fonts or images.
+ * Place custom fonts/images in ../assets/ and reference them as ../assets/...
+ * ============================================================================ */
+
+/* === THEME PALETTE START === */
+:root,
+.screen {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --bg-screen: #0e1318;
+  --bg-card: #161e26;
+  --bg-card-2: #111820;
+  --bg-wash: #232d39;
+  --bg-pressed: #293644;
+
+  /* Foregrounds & accents */
+  --fg-primary: #f1f5f9;
+  --fg-dim: #8c9ba8;
+  --fg-on-accent: #0e1318;
+  --accent: #f59e0b;
+  --accent-2: #fb923c;
+
+  /* Borders & shape geometry */
+  --border-color: #26323e;
+  --border-width: 1px;
+  --radius-card: 12px;
+  --radius-card-sm: 10px;
+  --radius-btn: 10px;
+  --radius-tile: 12px;
+  --radius-pill: 8px;
+  --radius-input: 8px;
+
+  /* Status bar & bottom navigation */
+  --status-bg: transparent;
+  --status-fg: #d9e2ec;
+  --status-brand-fg: #8c9ba8;
+  --status-dot-ok: #34d399;
+  --status-dot-off: #64748b;
+  --batt-fg: #cbd5e1;
+  --batt-fill: #34d399;
+  --batt-low: #f87171;
+
+  --nav-bg: #11171d;
+  --nav-fg: #94a3b8;
+  --nav-active-fg: var(--accent);
+  --nav-border-color: var(--border-color);
+  --nav-border-width: 1px;
+  --nav-radius-top: 0px;
+  --nav-radius-bottom: 0px;
+
+  /* Interactive controls (switches & sliders) */
+  --switch-off-bg: #2a3542;
+  --switch-on-bg: var(--accent);
+  --switch-knob: #f8fafc;
+  --slider-track: #2a3542;
+  --slider-fill: var(--accent);
+  --slider-knob: #f8fafc;
+
+  /* Typography (offline system or local ../assets/*.ttf stacks only) */
+  --font-cjk: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-num: "Bahnschrift", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+/* === THEME PALETTE END === */
+
+/* ============================================================================
+ * Token-to-Runtime Wiring (keeps all 6 core screens synchronized with tokens)
+ * ============================================================================ */
+
+.screen {
+  --screen: var(--bg-screen);
+  --panel: var(--bg-card);
+  --card: var(--bg-card);
+  --wash: var(--bg-wash);
+  --fg: var(--fg-primary);
+  --dim: var(--fg-dim);
+  --line: var(--border-color);
+  background: var(--bg-screen);
+  color: var(--fg-primary);
+  font-family: var(--font-cjk);
+  font-variant-numeric: tabular-nums;
+}
+
+.screen .icon {
+  stroke-width: 1.9;
+}
+
+/* Status Bar */
+.screen .status {
+  background: var(--status-bg);
+  color: var(--status-fg);
+  border-bottom: var(--border-width) solid var(--border-color);
+}
+.screen .connection-state { color: var(--status-fg); }
+.screen .connection-state i { background: var(--status-dot-ok); box-shadow: none; }
+.screen .connection-state.offline { color: var(--fg-dim); }
+.screen .connection-state.offline i { background: var(--status-dot-off); }
+.screen .status-brand { color: var(--status-brand-fg); font-family: var(--font-num); }
+.screen .battery-state { color: var(--batt-fg); font-family: var(--font-num); }
+.screen .battery-outline,
+.screen .battery-tip { stroke: var(--batt-fg); }
+.screen .battery-fill { fill: var(--batt-fill); }
+.screen .battery-state.low { color: var(--batt-low); }
+.screen .battery-state.low .battery-outline,
+.screen .battery-state.low .battery-tip { stroke: var(--batt-low); }
+.screen .battery-state.low .battery-fill { fill: var(--batt-low); }
+
+/* Bottom Navigation */
+.screen .nav {
+  background: var(--nav-bg);
+  border-top: var(--nav-border-width) solid var(--nav-border-color);
+  border-radius: var(--nav-radius-top) var(--nav-radius-top) var(--nav-radius-bottom) var(--nav-radius-bottom);
+}
+.screen .nav button { color: var(--nav-fg); }
+.screen .nav button.active { color: var(--nav-active-fg); font-weight: 700; }
+
+/* Shared Titles, Buttons & Selects */
+.screen .screen-title h2 { color: var(--fg-primary); }
+.screen .back {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+}
+.screen .caption,
+.screen .muted,
+.screen .photo-count { color: var(--fg-dim); }
+
+.screen .full-action {
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+}
+.screen .full-action .icon,
+.screen .full-action .arrow,
+.screen .full-action .action-chevron { color: var(--fg-on-accent); }
+
+.screen .quick {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+}
+.screen .quick .icon,
+.screen .quick .arrow,
+.screen .quick .action-chevron { color: var(--accent); }
+
+.screen .select-trigger {
+  background: var(--bg-card);
+  color: var(--accent);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-input);
+  box-shadow: none;
+  font-weight: 600;
+}
+.screen .select-trigger svg { stroke: var(--fg-dim); }
+.screen .select-trigger[aria-expanded="true"] {
+  background: var(--bg-wash);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.screen .select-menu {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card-sm);
+}
+.screen .select-option { color: var(--fg-primary); }
+.screen .select-option.selected { color: var(--accent); background: var(--bg-wash); }
+.screen .select-option:hover,
+.screen .select-option:focus-visible { background: var(--bg-pressed); color: var(--fg-primary); }
+
+.screen .pill {
+  background: var(--bg-wash);
+  color: var(--accent);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-input);
+  font-weight: 600;
+}
+
+.screen .toggle { background: var(--switch-off-bg); }
+.screen .toggle:after { background: var(--switch-knob); }
+.screen .toggle.on { background: var(--switch-on-bg); }
+
+.screen input[type="range"] {
+  background: linear-gradient(to right, var(--slider-fill) var(--pct, 50%), var(--slider-track) var(--pct, 50%));
+}
+.screen input[type="range"]::-webkit-slider-thumb {
+  background: var(--slider-knob);
+  border: 2px solid var(--accent);
+}
+
+/* Home Screen */
+.screen .dock-main .profile-name {
+  color: var(--fg-primary);
+  font-weight: 700;
+}
+.screen .dock-main .profile-name .one {
+  color: var(--accent);
+  font-family: var(--font-num);
+  margin-left: 2px;
+}
+.screen .dock-main .micro {
+  color: var(--fg-dim);
+  font-family: var(--font-num);
+}
+.screen .keyboard-art {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card);
+  color: var(--accent);
+}
+.screen .dock-stats {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card);
+}
+.screen .dock-stats > div { border-right-color: var(--border-color); }
+.screen .dock-stats label { color: var(--fg-dim); }
+.screen .dock-stats b { color: var(--fg-primary); font-family: var(--font-num); font-weight: 650; }
+.screen .dock-stats .rt-value { color: var(--accent); }
+.screen .dock-stats small { color: var(--fg-dim); font-family: var(--font-num); }
+
+.screen .hub-overview .port-total {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card);
+}
+.screen .hub-overview .port-total strong { color: var(--fg-primary); font-family: var(--font-num); }
+.screen .hub-overview .port {
+  background: var(--bg-card-2);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card-sm);
+  color: var(--fg-primary);
+}
+.screen .hub-overview .port b { color: var(--accent); }
+
+/* Keyboard Screen */
+.screen[data-page="keyboard"] .tuning-toolbar .profiles {
+  background: var(--bg-card-2);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card-sm);
+}
+.screen[data-page="keyboard"] .profiles button {
+  color: var(--fg-dim);
+  border-radius: var(--radius-pill);
+}
+.screen[data-page="keyboard"] .profiles button.selected {
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+.screen .segmented,
+.screen[data-page="keyboard"] .scope-row .segmented {
+  background: var(--bg-card-2);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-pill);
+}
+.screen .segmented button {
+  color: var(--fg-dim);
+  border-radius: calc(var(--radius-pill) - 2px);
+}
+.screen .segmented button.active {
+  background: var(--bg-wash);
+  color: var(--accent);
+  font-weight: 700;
+}
+.screen .configured-entry { color: var(--fg-dim); }
+.screen .configured-entry b {
+  background: var(--bg-wash);
+  color: var(--accent);
+  font-family: var(--font-num);
+}
+.screen[data-page="keyboard"] .tuning-controls .rt-row {
+  color: var(--fg-primary);
+  border-bottom-color: var(--border-color);
+}
+.screen[data-page="keyboard"] .param-head { color: var(--fg-dim); }
+.screen .param-open {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-input);
+  color: var(--fg-primary);
+}
+.screen .param-open b { color: var(--fg-primary); font-family: var(--font-num); }
+.screen .param-open small { color: var(--fg-dim); }
+.screen .parameter-track > span {
+  background: linear-gradient(to right, var(--slider-fill) var(--pct), var(--slider-track) var(--pct));
+}
+.screen .parameter-track > span:after {
+  background: var(--slider-knob);
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+}
+.screen .travel-reading b { color: var(--accent); font-family: var(--font-num); }
+.screen .travel-reading small,
+.screen .travel-max { color: var(--fg-dim); font-family: var(--font-num); }
+.screen .travel .ruler { background: var(--slider-track); }
+.screen .travel-fill { background: color-mix(in srgb, var(--slider-fill) 60%, var(--slider-track)); }
+.screen .travel-marker { border-top-color: var(--accent); }
+.screen[data-page="keyboard"] .polling {
+  color: var(--fg-dim);
+  border-top-color: var(--border-color);
+}
+
+/* Media Screen */
+.screen .album-art {
+  border-radius: var(--radius-card);
+  border: var(--border-width) solid var(--border-color);
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 45%, var(--bg-card)), var(--bg-card-2) 72%);
+}
+.screen .album-art:has(> *) { background: var(--bg-card-2); }
+.screen .album-art:has(> *)::after { content: none; }
+.screen .album-art > svg,
+.screen .album-art > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.screen .track-title { color: var(--fg-primary); font-weight: 650; }
+.screen .track-sub,
+.screen .track-time { color: var(--fg-dim); font-family: var(--font-num); }
+.screen .progress-track { background: var(--slider-track); border-radius: 3px; }
+.screen .progress-track i { background: var(--slider-fill); border-radius: 3px; }
+.screen .transport button { color: var(--fg-primary); }
+.screen .transport .play { background: var(--accent); color: var(--fg-on-accent); }
+.screen[data-page="media"] .volume-keys > button {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+}
+
+/* Apps Grid Screen */
+.screen .app-tile {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-tile);
+}
+.screen .app-tile .icon { color: var(--accent); }
+.screen .app-pagination button {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+}
+.screen .app-pagination span { color: var(--fg-dim); font-family: var(--font-num); }
+
+/* Lighting Screen */
+.screen .lighting-row {
+  color: var(--fg-primary);
+  border-bottom-color: var(--border-color);
+}
+.screen .light-slider { color: var(--fg-primary); }
+.screen .color-entry {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color) !important;
+  color: var(--fg-primary);
+  border-radius: var(--radius-card-sm);
+}
+.screen .color-entry small { color: var(--fg-dim); font-family: var(--font-num); }
+.screen .recent-caption { color: var(--fg-dim); }
+.screen .lamp-diagram {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card);
+}
+.screen .lamp-diagram i { background: var(--slider-track); }
+.screen .lamp-diagram i.on { background: var(--accent); }
+.screen .zone-options button {
+  background: var(--bg-card);
+  color: var(--fg-dim);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+}
+.screen .zone-options button.active {
+  background: var(--bg-wash);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* Settings & Secondary Screens */
+.screen .setting-row {
+  color: var(--fg-primary);
+  border-bottom-color: var(--border-color);
+}
+.screen .metric,
+.screen .todo-item,
+.screen .calc-output,
+.screen .window-button,
+.screen .touch-area {
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-card);
+  color: var(--fg-primary);
+}
+.screen .metric label,
+.screen .metric small { color: var(--fg-dim); }
+.screen .metric .meter { background: var(--slider-track); }
+.screen .metric .meter i { background: var(--slider-fill); }
+.screen .calc-grid button,
+.screen .mouse-buttons button,
+.screen .brightness-keys button {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+}
+.screen .calc-grid button:nth-child(4n) {
+  background: var(--bg-wash);
+  color: var(--accent);
+}

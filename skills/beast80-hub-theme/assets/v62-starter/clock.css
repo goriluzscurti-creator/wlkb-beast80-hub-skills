@@ -1,0 +1,138 @@
+.hub-clock,.clock-art,.hub-clock .clock-pad{position:absolute;inset:0;overflow:hidden;user-select:none}
+.hub-clock{color:#edf2f4;text-align:center;font-family:"Avenir Next","Helvetica Neue",Arial,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.hub-clock .clock-pad{background:none;touch-action:none;width:100%;height:100%;padding:0}
+.hub-clock button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.clock-art{background:#080e13;pointer-events:none}
+.clock-art canvas{display:block;width:100%;height:100%}
+.clock-art:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='96' viewBox='0 0 128 96'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23g)' d='M0 0h128v96H0z'/%3E%3C/svg%3E");opacity:.058;mix-blend-mode:screen}
+.clock-date,.clock-time{display:flex;align-items:center;justify-content:center;position:absolute;left:0;right:0}
+.clock-date{top:45px;height:32px;white-space:pre;gap:16px;font-size:19px;letter-spacing:1.7px;font-weight:550}
+.clock-date i{width:4px;height:4px;background:#d0dae0;border-radius:50%}
+.clock-date [data-day]{color:var(--accent);font-weight:650}
+.clock-time{top:79px;height:133px;font-size:127px;letter-spacing:-6px;line-height:1;color:#fffdf7;font-weight:600;text-shadow:0 4px 20px #101a2624;gap:17px}
+.clock-time span{padding-right:6px}
+.clock-time i{position:relative;top:-2px;width:15px;height:15px;border-radius:50%;background:var(--accent);transform:translateY(-19px);box-shadow:0 38px 0 var(--accent)}
+.clock-scale{position:absolute;bottom:24px;left:36px;right:36px}
+.clock-marks{display:grid;grid-template-columns:repeat(60,1fr);height:26px;align-items:end}
+.clock-marks i{width:2px;height:8px;background:#5b6970;justify-self:start;border-radius:2px}
+.clock-marks i.major{height:14px;background:#b3bfc5}
+.clock-marks i.past{background:var(--accent)}
+.clock-marks i.now{height:23px;background:var(--accent);box-shadow:0 0 9px var(--accent);width:3px}
+.clock-marks:after{content:"";position:absolute;right:-1px;top:12px;height:14px;width:2px;background:#b3bfc5}
+.clock-labels{display:flex;justify-content:space-between;font-size:13px;line-height:16px;color:#b6c3ca;margin:8px -8px 0;letter-spacing:.65px;font-weight:550}
+.hub-clock .analog{background:radial-gradient(circle,#18232b 35%,#0a1014 65%,#06090b 71%,#11191d)}
+.dial-plate,.dial-plate:before,.dial-plate:after{position:absolute;inset:9px;border-radius:50%;content:""}
+.dial-plate{background:conic-gradient(from 38deg,#20272c,#828d91 17%,#222d34 35%,#4c595e 48%,#101a20 58%,#859097 78%,#20272c);box-shadow:0 3px 6px #0008,0 0 0 2px #080c10,inset 0 1px 1px #cedde48f}
+.dial-plate:before{inset:4px;background:radial-gradient(circle at 40% 0%,#28333b,#0c1216 68%);box-shadow:inset 0 4px 9px #0009}
+.dial-plate:after{inset:36px;background:repeating-radial-gradient(circle,transparent 0 1.5px,#11191f52 1.5px 2.5px),radial-gradient(circle at 34% 24%,#27343c,#0e151b 75%);border:1px solid #555f65;box-shadow:0 0 0 2px #050b0f,inset 0 3px 16px #000a}
+.dial-ticks i,.hand{position:absolute;left:240px;top:240px;width:0;height:0;transform:rotate(var(--deg))}
+.dial-ticks i:before{position:absolute;content:"";top:-212px;left:-1px;width:2px;height:10px;background:#96a4ad}
+.dial-ticks i.major:before{left:-3px;width:6px;height:26px;background:linear-gradient(90deg,#b5c0c6,#fff,#d9e3e4);box-shadow:0 2px 4px #0009;border-radius:1px}
+.dial-ticks i:first-child:before{left:-7px;width:14px;height:13px;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--accent)}
+.analog b{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font-size:35px;font-weight:600;letter-spacing:-1px;text-shadow:0 2px 4px #0008;line-height:1}
+.dial-logo{position:absolute;top:143px;width:100%;color:#dfe7e9;letter-spacing:4.5px;font-weight:750;font-size:17px;padding-left:4px}
+.dial-date{position:absolute;right:63px;top:225px;display:flex;align-items:center;justify-content:center;height:30px;min-width:72px;padding:0 6px;gap:6px;font-size:14px;color:var(--accent);font-weight:650;background:#090e10;box-shadow:0 1px 0 #627179,inset 0 2px 5px #000;border-radius:3px}
+.dial-date strong{font-size:18px;color:#f1f5f5}
+.hand i{position:absolute;bottom:-14px;left:-8px;height:133px;width:16px;background:linear-gradient(90deg,#73818b,#fafcfb 42%,#c9d5d9 51%,#839197);border-radius:4px;box-shadow:2px 3px 7px #0009}
+.min-arm i{height:191px;left:-5px;width:10px}
+.hour-arm i:before,.min-arm i:before{position:absolute;content:"";inset:5px 3px 36px;background:#f6faef;border-radius:2px}
+.min-arm i:before{inset:5px 2px 39px}
+.sec-arm i{width:2px;left:-1px;height:254px;bottom:-44px;background:var(--accent)}
+.sec-arm i:before{position:absolute;content:"";width:8px;height:30px;left:-3px;bottom:-12px;background:var(--accent);border-radius:1px}
+.dial-cap{position:absolute;top:230px;left:230px;width:20px;height:20px;border:5px solid var(--accent);background:#192126;box-shadow:0 1px 4px #03070bb0;border-radius:50%}
+.clock-tools:not([hidden]){position:absolute;bottom:14px;left:14px;right:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;background:#0b1116f7;border:1px solid #ffffff29;border-radius:18px}
+.clock-tools button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;min-width:62px;height:56px;border-radius:11px;color:#eef4f6;background:#222e35;font-size:17px;font-weight:550;padding:0 16px}
+.clock-tools [data-switch-face]{flex:1}
+.clock-tools button:hover{background:#34434c}
+.clock-tools svg{width:23px;height:23px;stroke:var(--accent);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Full-bleed faces */
+.clock-art:is(.edge,.stack,.deck,.prism){background:#040507;--top:#ffe35c;--mid:#ff842e;--end:#ff315f}
+.clock-art:is(.edge,.stack,.deck):after{display:none}
+.blue .clock-art,.screen[data-screen-theme="ice"] .clock-art{--top:#83ffda;--mid:#40c6fc;--end:#7060ff}
+.screen[data-screen-theme="orange"] .clock-art{--top:#ffe35c;--mid:#ff842e;--end:#ff315f}
+.screen[data-screen-theme="purple"] .clock-art{--top:#ffbce6;--mid:#da84fd;--end:#7848fa}
+.screen[data-screen-theme="custom"] .clock-art{--top:color-mix(in srgb,var(--accent),white 50%);--mid:var(--accent);--end:color-mix(in srgb,var(--accent),#721292 60%)}
+.face-svg{display:block;width:480px;height:480px}
+.face-date{display:flex;align-items:center;justify-content:center;position:absolute;line-height:1;font-size:16px;letter-spacing:.6px;gap:7px;font-weight:600}
+.edge .face-svg g{stroke:var(--accent)}
+.edge .face-svg .current{stroke:#fffaf1}
+.edge .face-date{left:286px;top:224px;height:32px;width:91px}
+.edge .face-date [data-day]{color:var(--accent)}
+.edge .face-date [data-date]{font-size:21px;font-weight:650}
+:is(.edge,.prism) .hand:before{content:"";position:absolute;width:14px;left:-7px;bottom:-9px;height:128px;background:white;border-radius:10px;box-shadow:0 0 0 2px #0006,0 2px 6px #08071070}
+:is(.edge,.prism) .min-arm:before{width:10px;left:-5px;height:179px}
+:is(.edge,.prism) .sec-arm:before{background:var(--end);left:-1.4px;width:2.8px;height:242px;bottom:-38px;box-shadow:0 0 2px #0005}
+.pivot{position:absolute;left:230px;top:230px;background:#08080a;border:6px solid var(--end);border-radius:50%;width:20px;height:20px}
+.stack [data-period],.deck [data-period]{position:absolute;font-weight:700;font-size:14px;letter-spacing:1px;color:white;line-height:24px;left:0;right:0;top:228px}
+.stack [data-period]:not(:empty){background:#040507;border-radius:20px;margin:auto;width:48px}
+.prism{isolation:isolate}
+.clock-art.prism{background:var(--end)}
+.lenses{position:absolute;inset:0;background:linear-gradient(125deg,var(--mid),var(--top));overflow:hidden}
+.lenses div{position:absolute;inset:0;transform:rotate(var(--rot))}
+.lenses div:before{content:"";width:610px;height:610px;left:-65px;top:-324px;position:absolute;border-radius:50%;background:linear-gradient(to bottom,var(--top),var(--end))}
+.lenses div:nth-child(2):before{top:-266px;background:linear-gradient(to top,var(--top),var(--end));mix-blend-mode:screen;opacity:.8}
+.lenses div:nth-child(3):before{top:-382px;background:linear-gradient(35deg,var(--end),var(--mid));opacity:.67}
+.lens-indices{position:absolute;inset:0}
+.lens-indices i{position:absolute;left:240px;top:240px;transform:rotate(var(--a))}
+.lens-indices i:before{position:absolute;content:"";width:2px;height:7px;background:#11142790;left:-1px;top:-222px;border-radius:5px}
+.lens-indices i.big:before{width:6px;height:20px;left:-3px;background:#0e101d}
+.prism .hand:before{background:#090c19;box-shadow:none;height:147px;width:19px;left:-9.5px}
+.prism .min-arm:before{width:13px;left:-6.5px;height:198px}
+.prism .sec-arm:before{background:#fff;height:255px;width:3px;left:-1.5px}
+.prism .pivot{background:#0e1220;border-color:white}
+.prism .face-date{top:297px;left:0;width:100%;color:#101320;font-weight:700}
+.prism .face-date [data-date]{font-size:20px}
+.deck .face-date{top:40px;width:100%;height:44px;font-size:28px;gap:13px;font-weight:600;letter-spacing:1px}
+.deck .face-date [data-day]{color:var(--accent)}
+.deck [data-period]{top:284px}
+.deck-info{position:absolute;left:34px;right:34px;bottom:30px;display:flex;justify-content:space-between}
+.face-gauge{width:115px;height:115px;position:relative;color:var(--accent)}
+.face-gauge:nth-child(2){color:#65cfff}
+.face-gauge:nth-child(3){color:#aefb54}
+.face-gauge span{position:absolute;left:0;right:0;top:56px;font-size:24px;line-height:32px;color:white;font-weight:600}
+.deck-ticks{display:flex;position:absolute;top:13px;left:24px;right:24px;justify-content:space-between;align-items:center}
+.deck-ticks i{height:8px;width:3px;background:#393b41;border-radius:3px}
+.deck-ticks i:nth-child(5n+1){height:14px}
+.deck-ticks .lit{background:var(--accent)}
+.clock-library{position:absolute;inset:0;background:#0a0e11;color:#ebf1f2;padding:14px 18px 18px}
+.clock-library header{height:58px;display:flex;align-items:center;gap:16px;font-size:23px}
+.clock-library button{border:0;background:#192328;border-radius:14px;color:#eef1f6;padding:0}
+.clock-library header button{width:54px;height:52px;font-size:32px}
+.clock-library>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.clock-library button[data-face]{padding:7px 0 8px}
+.clock-library button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+.clock-library button:hover{background:#263336}
+.clock-library .thumb{position:relative;width:126px;height:126px;margin:auto;border-radius:9px;overflow:hidden}
+.thumb .clock-art{width:480px;height:480px;transform-origin:0 0;transform:scale(.2625)}
+.clock-library button[data-face]>span{display:block;line-height:31px;padding-top:4px;font-size:16px;font-weight:550}
+.hub-clock .clock-pad:focus:not(:focus-visible){outline:none}
+.hub-clock .clock-pad:focus-visible{outline-color:#ffffff4d}
+.edge .face-date{left:281px}
+.edge .min-arm:before{height:165px}
+.edge .sec-arm:before,.edge .pivot{--end:#ff4a3c}
+.blue .edge .sec-arm:before,.blue .edge .pivot{--end:#38aaff}
+.edge .face-date[data-slot="270"]{left:108px}
+.edge .face-date[data-slot="180"]{left:195px;top:307px}
+.edge .face-date[data-slot="0"]{left:195px;top:142px}
+.prism .face-date[data-slot="0"]{top:139px}
+.prism .face-date[data-slot="270"]{top:229px;left:91px;width:100px}
+.prism .face-date[data-slot="90"]{top:229px;left:289px;width:100px}
+
+/* Christmas Knit · keep the low-resolution artwork crisp, with no grain. */
+.clock-art.noel canvas{image-rendering:pixelated}
+.clock-art.noel:after{display:none}
+.clock-tools [data-knit] svg{stroke:#ffda76}
+
+/* Four large faces on the new page, six on the original page. */
+.clock-library header{gap:9px}
+.clock-library header strong{font-size:21px;margin-left:5px}
+.clock-library header [data-group-step="-1"]{margin-left:auto}
+.clock-library header [data-group-step]{width:48px;height:48px;background:#192328}
+.clock-index{font-size:15px;min-width:48px;color:#c5d4df}
+.clock-library>div{gap:10px;margin-top:12px;touch-action:none}
+.clock-library>div[data-count="4"]{grid-template-columns:repeat(2,1fr)}
+.clock-library button[data-face]{padding:6px 0 7px}
+.clock-library .thumb{width:132px;height:132px}
+.clock-library .thumb .clock-art{transform:scale(.275)}
+.clock-library button[data-face]>span{line-height:30px;padding-top:3px;font-size:16px}

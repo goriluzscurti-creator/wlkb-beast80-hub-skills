@@ -1,0 +1,29 @@
+/* ============================================================================
+ * BEAST HUB V6.2 — Advanced Skin Overrides
+ * ----------------------------------------------------------------------------
+ * Layer custom visual styling on top of skin/tokens.css here:
+ * floating nav pills, textures, card bevels, custom hero artwork framing,
+ * checkered/palette app tiles, square switches, or card-based settings rows.
+ *
+ * Tips:
+ * - Scope selectors to `.screen` (or `html[data-look="<slug>"] .screen`).
+ * - Keep all DOM classes and interactive dimensions legible at 480x480 px.
+ * - Reference local assets relative to this file: `url("../assets/...")`.
+ * ============================================================================ */
+
+/* --- 1. Status Bar & Navigation --- */
+
+
+/* --- 2. Home Hero & Cards --- */
+
+
+/* --- 3. Keyboard --- */
+
+
+/* --- 4. Media --- */
+
+
+/* --- 5. Apps --- */
+
+
+/* --- 6. Lighting & Settings --- */

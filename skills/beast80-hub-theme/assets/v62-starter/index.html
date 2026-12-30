@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN" data-look="starter">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BEAST HUB · V6.2 · Starter Theme</title>
+  <!-- Frozen V6.2 core stylesheets (do not edit) -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clock.css">
+  <link rel="stylesheet" href="trio.css">
+  <link rel="stylesheet" href="flip.css">
+  <link rel="stylesheet" href="volume-dial.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="controls.css">
+  <!-- Editable theme skin layer -->
+  <link rel="stylesheet" href="skin/tokens.css">
+  <link rel="stylesheet" href="skin/overrides.css">
+  <script>if(new URLSearchParams(location.search).get("view")==="screen")document.documentElement.classList.add("screen-only");</script>
+</head>
+<body>
+  <header class="top">
+    <div class="wordmark">BEAST <span>HUB</span></div>
+    <span class="tag">Starter Theme / V6.2</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <p class="eyebrow">WLKB BEAST 80 HUB · V6.2</p>
+        <h1>Theme<br><em>Starter Kit.</em></h1>
+        <p class="description">Edit <code>skin/tokens.css</code>, <code>skin/overrides.css</code>, and <code>skin/icons.js</code> to craft custom 480×480 themes compatible with HubThemeBuilder.</p>
+        <div class="finish">
+          <button class="active" data-finish="black"><i></i>Obsidian</button>
+          <button data-finish="silver"><i></i>Silver</button>
+        </div>
+        <div class="mode-switch">
+          <button class="selected" data-mode="docked">Docked Keyboard</button>
+          <button data-mode="hub">Standalone HUB</button>
+        </div>
+        <div class="connection-preview">
+          <span>Connection Preview</span>
+          <div>
+            <button data-connection-preview="2.4g" aria-pressed="false">2.4G</button>
+            <button class="selected" data-connection-preview="wired" aria-pressed="true">Wired</button>
+            <button data-connection-preview="bluetooth" aria-pressed="false">Bluetooth</button>
+          </div>
+        </div>
+        <label class="physical-preview"><input type="checkbox" id="rt-preview">Simulate physical RT switch</label>
+        <div class="key-preview-tools">
+          <span>Per-Key Preview</span>
+          <div>
+            <a data-key-preview="6" href="index.html?previewKeys=6">6 Keys</a>
+            <a data-key-preview="8" href="index.html?previewKeys=8">8 Keys</a>
+            <a href="index.html">Live State</a>
+          </div>
+          <small class="key-preview-note">Preview per-key override layout with sample values</small>
+        </div>
+        <a class="driver-link" href="driver.html" target="_blank">Open Web Album Manager <span>↗</span></a>
+        <p class="prototype-note">Interactive V6.2 prototype · Sample telemetry<br>Append <code>?view=screen</code> for frameless 480×480 capture.</p>
+      </div>
+      <div class="stage">
+        <div class="device" id="device">
+          <div class="bezel">
+            <div class="screen" id="live"></div>
+          </div>
+          <div class="engraving"><span>BEAST HUB</span><span>WLMOUSE / V6.2</span></div>
+        </div>
+        <div class="stage-note"><span>Click the screen to test interactions</span><span>58.3 × 58.3 mm · 480 × 480 px</span></div>
+      </div>
+    </section>
+    <section class="sections">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">SCREEN GALLERY · V6.2</p>
+          <h2>All 13 interactive views.</h2>
+        </div>
+        <p>Select any screen to jump directly to it</p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>BEAST HUB / Starter Theme V6.2</span>
+    <span>480×480 · V6.2 Runtime</span>
+  </footer>
+  <!-- Frozen V6.2 core scripts (do not edit) -->
+  <script src="storage.js"></script>
+  <script src="base.js"></script>
+  <script src="i18n.js"></script>
+  <script src="features.js"></script>
+  <script src="tuning.js"></script>
+  <script src="todos.js"></script>
+  <script src="muyu.js"></script>
+  <script src="themes.js"></script>
+  <script src="landscape.js"></script>
+  <script src="faces.js"></script>
+  <script src="noel.js"></script>
+  <script src="trio.js"></script>
+  <script src="flip.js"></script>
+  <script src="clock.js"></script>
+  <script src="volume-dial.js"></script>
+  <script src="volume-controls.js"></script>
+  <!-- Editable theme icon and markup hooks -->
+  <script src="skin/icons.js"></script>
+  <!-- Frozen V6.2 application controller -->
+  <script src="app.js"></script>
+</body>
+</html>

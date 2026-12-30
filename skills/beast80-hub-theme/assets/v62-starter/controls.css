@@ -1,0 +1,195 @@
+/* Standalone HUB status bar on the brightness page. */
+.screen .hub-brightness-status {
+  margin: 0 18px;
+  padding-bottom: 6px;
+  border: 0;
+}
+.hub-brightness-status .status-brand {
+  color: var(--fg);
+  font-size: 13px;
+  letter-spacing: 1.3px;
+}
+/* Both modes share the same brightness layout and controls. */
+.screen .hub-brightness {
+  margin: -14px 16px 0;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.hub-brightness .screen-title {
+  margin: 0 0 51px 20px;
+  gap: 8px;
+}
+.hub-brightness .back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  background: transparent;
+}
+.hub-brightness .back::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 0 3px 3px;
+  transform: translateX(3px) rotate(45deg);
+}
+.hub-brightness header {
+  height: 22px;
+  display: flex;
+  gap: 14px;
+  padding-left: 2px;
+  align-items: center;
+  font-size: 16px;
+}
+.screen .hub-brightness input[type="range"] {
+  height: 36px;
+  margin: 15px 0 61px;
+  width: calc(100% - 4px);
+  justify-self: end;
+  background-position: center;
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  touch-action: pan-y;
+}
+.hub-brightness .brightness-keys {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.brightness-keys button {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  padding: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+}
+.brightness-keys button:is(:active,.pressed) {
+  color: var(--accent);
+  background: var(--wash);
+  transform: scale(.98);
+}
+.screen[data-page="media"] .volume-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  height: 42px;
+  margin: 4px 0 10px;
+}
+.screen[data-page="media"] .volume-keys > button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 42px;
+  padding: 0;
+  background: var(--card);
+  border: 0;
+  border-radius: 8px;
+  color: var(--fg);
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform .09s, background-color .12s, box-shadow .1s;
+}
+.screen .volume-keys > button > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.screen .volume-keys > button > svg + svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 3;
+}
+.screen .volume-keys button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .screen[data-page="media"] .volume-keys > button { transition:none }
+}
+
+#live[data-page=media] .vol-status{top:147px;bottom:auto;font-size:14px;line-height:22px;font-weight:600;padding:6px 15px;font-variant-numeric:tabular-nums}
+html.screen-only,html.screen-only body{margin:0;padding:0;width:480px;height:480px;overflow:hidden}
+.screen-only .top,.screen-only .intro,.screen-only .sections,.screen-only .footer,.screen-only .stage-note,.screen-only .engraving,.screen-only .device::before,.screen-only .device::after{display:none!important}
+.screen-only body main,.screen-only body .hero,.screen-only body .stage,.screen-only body #device,.screen-only body .bezel{display:block;position:static;width:480px;height:480px;max-width:none;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;transform:none;background:none}
+.screen-only body #live{position:absolute;top:0;left:0;margin:0;transform:none;border-radius:0}
+/* The whole display dims, while the navigation can still cancel the transition. */
+#live[data-page="keyboard"][aria-busy="true"] .parameter-track,
+#live[data-page="keyboard"][aria-busy="true"] .param-open {
+  visibility:hidden;
+}
+#live .keyboard-loading {
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:grid;
+  place-items:center;
+  background:rgba(0,0,0,.62);
+  pointer-events:none;
+}
+#live .keyboard-loading svg {
+  display:block;
+  animation:keyboard-turn 1s linear infinite;
+}
+#live .keyboard-loading-arc {
+  animation:keyboard-sweep 1.4s ease-in-out infinite;
+}
+@keyframes keyboard-turn {
+  from {transform:rotate(-90deg)}
+  to   {transform:rotate(270deg)}
+}
+@keyframes keyboard-sweep {
+  0%   {stroke-dasharray:12 100;stroke-dashoffset:0}
+  50%  {stroke-dasharray:73 100;stroke-dashoffset:-15}
+  100% {stroke-dasharray:12 100;stroke-dashoffset:-100}
+}
+@media (prefers-reduced-motion:reduce) {
+  #live .keyboard-loading svg,#live .keyboard-loading-arc {animation:none}
+}
+
+
+/* Shared brightness view. Keep the full 36px slider hit area. */
+.screen .status.hub-brightness-status {margin-inline:20px; padding-bottom:0}
+.screen .hub-brightness {margin:-14px 16px 0}
+.screen .hub-brightness .screen-title .back {
+  display:flex;justify-content:center;align-items:center;
+  padding:0;font-size:0;line-height:1;background:none;border:0;box-shadow:none;
+}
+.screen .hub-brightness .screen-title .back::before {
+  width:9px;height:9px;transform:translateX(3px) rotate(45deg)
+}
+.screen .hub-brightness header {font-size:16px; font-weight:700; gap:10px; padding:0}
+.screen .hub-brightness header>.icon {width:30px;height:30px;padding:5px}
+.screen .hub-brightness input[data-range="brightness"] {
+  height:36px; width:100%; padding:0; border:none; border-radius:0;
+  box-shadow:none; background:transparent; cursor:pointer; touch-action:pan-y
+}
+.screen .hub-brightness .brightness-keys button {
+  display:grid; place-items:center; width:100%; height:38px; font-size:21px;
+  font-weight:700; line-height:1; padding:0 0 2px;
+  transition:box-shadow .1s,transform .1s,background-color .1s
+}
+@media (prefers-reduced-motion:reduce){
+  .screen .hub-brightness .brightness-keys button{transition:none}
+}
+

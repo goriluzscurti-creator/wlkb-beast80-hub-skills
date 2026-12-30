@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-look="starter">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BEAST HUB · Web Album Manager · V6.2 · Starter Theme</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wordmark">BEAST <span>DRIVER</span></div>
+    <span class="tag">Starter Theme / Album V6.2</span>
+  </header>
+  <main class="driver-page">
+    <p class="eyebrow">YOUR MOMENTS. ON YOUR DESK.</p>
+    <h1>Local album<br><em>sync preview.</em></h1>
+    <p class="driver-sub">Upload images, sync to browser storage, and inspect them on the 480×480 HUB display.<br>Supports JPG, PNG, WebP, and GIF (max 10 MB each, up to 24 images).</p>
+    <section class="driver-panel">
+      <div class="driver-toolbar">
+        <label class="upload-button">+ Upload Images<input id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label>
+        <button id="sync">Sync to HUB Prototype</button>
+        <button id="samples" class="secondary">Restore Samples</button>
+        <span id="count">0 / 24</span>
+      </div>
+      <div id="driver-grid" class="driver-grid"></div>
+      <p id="driver-status" class="driver-status" aria-live="polite"></p>
+    </section>
+    <p class="driver-footnote">This companion page syncs locally within the same browser origin for theme prototyping.</p>
+    <a href="index.html" target="_blank">Open HUB Preview ↗</a>
+  </main>
+  <script src="storage.js"></script>
+  <script src="driver.js"></script>
+</body>
+</html>

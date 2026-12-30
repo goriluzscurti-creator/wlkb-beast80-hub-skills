@@ -1,0 +1,35 @@
+{
+  "name": "wlkb-beast80-hub-skills",
+  "owner": {
+    "name": "WLKB",
+    "url": "https://github.com/wlkb"
+  },
+  "metadata": {
+    "description": "Official WLKB Agent Skills for designing, previewing, and validating Format-A LCD screen themes for the WLKB BEAST 80 HUB keyboard display.",
+    "version": "6.2.0"
+  },
+  "plugins": [
+    {
+      "name": "beast80-hub-theme",
+      "description": "Design, scaffold, visually self-critique, and validate Format-A BEAST-HUB-V6.2 screen themes (480x480 / 540x540) ready for one-click compilation into hardware .theme packages by HubThemeBuilder.exe.",
+      "version": "6.2.0",
+      "author": {
+        "name": "WLKB"
+      },
+      "license": "MIT",
+      "keywords": [
+        "wlkb",
+        "beast80",
+        "keyboard-lcd",
+        "theme-design",
+        "agent-skills",
+        "format-a"
+      ],
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/beast80-hub-theme"
+      ]
+    }
+  ]
+}

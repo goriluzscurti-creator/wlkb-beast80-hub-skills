@@ -1,0 +1,71 @@
+/* Neutral desktop presentation frame for the V6.2 HUB prototype and album manager. */
+:root {
+  --paper: #f3f4f6;
+  --ink: #181c22;
+  --studio-accent: #d97706;
+  --studio-muted: #5b6472;
+  --studio-surface: #ffffff;
+  --studio-border: #d9dee7;
+  --studio-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+html:not(.screen-only) body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #f7f8fa 0%, #eef1f5 100%);
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.top { padding-block: 24px; }
+.wordmark { display: flex; align-items: center; gap: 8px; font-size: 19px; letter-spacing: 2px; font-weight: 700; }
+.wordmark span, .eyebrow, h1 em { color: var(--studio-accent); }
+.tag { color: var(--studio-muted); font-weight: 600; letter-spacing: 1.2px; font-size: 12px; }
+.hero { margin-top: 16px; margin-bottom: 64px; }
+.intro .eyebrow, .section-header .eyebrow, .driver-page .eyebrow { font-weight: 700; letter-spacing: 2.2px; font-size: 11px; margin-bottom: 12px; }
+h1 { font-weight: 700; margin-bottom: 16px; letter-spacing: -0.02em; }
+.description, .driver-sub { color: var(--studio-muted); font-weight: 450; margin-bottom: 22px; }
+.intro button, .intro a, .driver-toolbar button, .upload-button { font-weight: 600; transition: background 0.16s, box-shadow 0.16s, transform 0.16s; }
+.finish button { background: rgba(255, 255, 255, 0.8); border: 1px solid var(--studio-border); color: var(--studio-muted); font-size: 13px; padding: 9px 16px; }
+.finish button.active { color: var(--ink); border-color: var(--studio-accent); background: var(--studio-surface); box-shadow: var(--studio-shadow); }
+.mode-switch, .connection-preview > div { background: #e5e9f0; border-radius: 14px; border: 0; }
+.mode-switch button, .connection-preview button { font-size: 13px; color: var(--studio-muted); border-radius: 11px; }
+.mode-switch button { padding: 10px 17px; }
+.connection-preview button { font-size: 12px; padding: 6px 12px; }
+.mode-switch button.selected, .connection-preview button.selected { color: var(--ink); background: var(--studio-surface); box-shadow: var(--studio-shadow); }
+.connection-preview, .key-preview-tools, .physical-preview { color: var(--studio-muted); font-size: 12px; font-weight: 500; }
+.connection-preview { margin-top: 14px; }
+.physical-preview { display: flex; align-items: center; width: fit-content; margin: 12px 0 0; gap: 8px; cursor: pointer; line-height: 20px; }
+.physical-preview input { accent-color: var(--studio-accent); width: 16px; height: 16px; margin: 0; }
+.hero:has([data-mode="hub"].selected) :is(.physical-preview, .key-preview-tools) { display: none; }
+.key-preview-tools { margin-top: 12px; }
+.key-preview-tools a { background: var(--studio-surface); border-color: var(--studio-border); color: var(--studio-muted); border-radius: 10px; font-size: 12px; padding: 7px 12px; }
+.key-preview-tools a:hover, .key-preview-tools a.selected { border-color: var(--studio-accent); color: var(--ink); }
+.key-preview-note, .stage-note, .prototype-note, .section-header p:last-child, .tile-heading span, .footer { color: var(--studio-muted); }
+.key-preview-note, .stage-note, .prototype-note { font-size: 11px; }
+.driver-link { display: inline-block; padding: 14px 0 5px; border-color: var(--studio-border); color: var(--ink); margin-right: 22px; }
+.driver-link span { margin-left: 7px; color: var(--studio-accent); }
+.driver-link:hover { border-color: var(--studio-accent); }
+.prototype-note { margin: 12px 0 0; line-height: 1.6; }
+.mini { border-radius: 18px; background: var(--studio-surface); border: 1px solid var(--studio-border); box-shadow: var(--studio-shadow); transition: box-shadow 0.2s, border-color 0.2s; }
+.mini:hover { border-color: var(--studio-accent); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12); }
+.mini .screen { border-radius: 12px; }
+.tile-heading { font-size: 14px; font-weight: 600; }
+.tile-heading span { font-size: 12px; font-weight: 500; }
+.section-header h2 { letter-spacing: 0; font-weight: 700; }
+.driver-panel { background: var(--studio-surface); border: 1px solid var(--studio-border); border-radius: 20px; box-shadow: var(--studio-shadow); }
+.driver-toolbar button, .upload-button { background: var(--ink); color: #ffffff; border-radius: 12px; }
+.driver-toolbar .secondary, .driver-item { background: #edf0f5; color: var(--ink); }
+.driver-toolbar span, .driver-status, .driver-footnote, .driver-item p { color: var(--studio-muted); }
+.driver-page a { color: var(--ink); }
+.driver-item { border-radius: 14px; }
+.driver-item img { border-radius: 10px; }
+.driver-item button { border-radius: 50%; background: rgba(24, 28, 34, 0.75); }
+.driver-status { margin: 15px 0 0; }
+
+@media (max-width: 1050px) {
+  .connection-preview, .physical-preview { margin-inline: auto; justify-content: center; }
+  .driver-link { margin-inline: 10px; }
+  .hero { margin-top: 12px; }
+  .stage { width: min(540px, 100%); }
+  .prototype-note { margin-inline: auto; }
+}
