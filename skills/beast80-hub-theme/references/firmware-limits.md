@@ -24,11 +24,11 @@ All structs are little-endian with 4-byte natural alignment and zero padding hol
 | `HubThemeHeader` | **96 B** | Magic `"THPK"`, `schema_version=1`, `target_res` (`480` or `540`), flags (`LIGHT_MODE`, `HAS_LZ4`, `HAS_NUM_FONT`, `FLOAT_NAV`, `HAS_MUYU_OVR`, `HAS_UI_FONT`), `theme_id` (FNV-1a), `name` (max 24 B), dual CRC32, section offsets |
 | `HubThemeTokens` | **160 B** | 28 RGB24 color tokens, opacity/border/radius/shadow/font-size bytes, `tile_alt_pattern` (`0=uniform`, `1=checker`, `2=palette`), `style_flags`, 4-color `tile_palette` |
 | `HubThemeLayout` | **200 B** | Shell dimensions, apps grid geometry, 18 `HubThemeRect` slots (`home_hero`, `home_stats_left/right`, `media_*`, `kb_*`, `knob_dial`), hero text Y anchors |
-| `HubThemeLayoutExt` | **384 B** | V1 (`212 B`) + V2 (`172 B`) independent widget colors (`0x01000000 \| rgb24`), `ext_flags` + `ext_flags_2` (square switches/sliders, dark KB panel, settings cards, circle swatches, outline/shadow text), per-widget geometry & `0xFF` explicit-zero overrides |
-| **Asset Table** | **32 B / entry** | Up to **113 logical asset slots** (`0x00..0x70`, `THEME_ASSET_COUNT = 0x71`), strictly sorted by ascending ID for firmware binary search |
+| `HubThemeLayoutExt` | **396 B** | V1 (`212 B`) + V2 (`172 B`) + V3 (`12 B`: `keys_slot_style[9]`, `keys_text_y_ofs`, `keys_deco_lift_px`); independent widget colors (`0x01000000 \| rgb24`), `ext_flags` + `ext_flags_2`, per-widget geometry & `0xFF` explicit-zero overrides (prefix-compatible with 212 B / 384 B packs) |
+| **Asset Table** | **32 B / entry** | Up to **116 logical asset slots** (`0x00..0x73`, `THEME_ASSET_COUNT = 0x74`), strictly sorted by ascending ID for firmware binary search |
 | **Font Table** | **20 B / entry** | **12 XIP `lv_binfont` slots** baked per theme (9 UI text tiers + 3 numeric roles; format ceiling 48 slots); uncompressed 4-bpp bitmaps (`LV_USE_FONT_COMPRESSED=0`), executed directly from Flash (0 SDRAM Arena cost) |
 
-### 113 Logical Asset Slot Map (`0x00..0x70`)
+### 116 Logical Asset Slot Map (`0x00..0x73`)
 - `0x00–0x0B`: Shell & per-page static backgrounds (`BG_GLOBAL`, `BG_STATUS_BAR`, `BG_NAV_BAR`, `BG_HOME_DOCKED/HUB`, `BG_KEYBOARD`, `BG_MEDIA`, `BG_BRIGHTNESS`, `BG_PERFORMANCE`, `BG_LIGHTING`, `BG_KNOB`, `BG_APPS_HEADER`)
 - `0x10–0x17`: Hero art & reusable frames (`HERO_HOME/HUB`, `FRAME_STATS_CARD`, `FRAME_ACTION_BTN`, `FRAME_QUICK_BTN`, `FRAME_APP_TILE`, `FRAME_LIST_ROW`, `FRAME_KB_PANEL`)
 - `0x20–0x27`: Bottom nav 4 icons (`NAV_HOME/KEYBOARD/MEDIA/APPS` + 4 optional `*_ACTIVE` states)
@@ -39,6 +39,7 @@ All structs are little-endian with 4-byte natural alignment and zero padding hol
 - `0x52–0x55`: Chevrons (`PRIMARY/CARD`), `BACK_ARROW`, `DROPDOWN_ARROW`
 - `0x56–0x6B`: Lighting settings bg & diagram deco, media/quick-right/volume/profile/segment/param/slider/subpage/calc frames, decoupled per-page badges, `MUYU_HIT`, `BG_MUYU`
 - `0x6C–0x70`: **5 Clock4 LZ4 watchface slots** (`0x6C CLOCK_CAT`, `0x6D CLOCK_ROUND`, `0x6E CLOCK_DOME`, `0x6F CLOCK_FLIP`, `0x70 CLOCK_THUMBS`). Slots `0x6C..0x6F` support independent per-slot **`WFCE v1`** (`THEME_ASSET_FLAG_WFCE = 0x04`) or **`CLPK`** mixing (`<= 768 KiB` unpacked per face), while **`0x70 CLOCK_THUMBS`** stores all four `148x148` `RGB565` picker thumbnails (`id 0..3`) plus up to four optional `A8` custom title images (`id 4..7`, `w <= 200, h <= 26`). Only one active watchface or `THUMBS` enters the Page Transient Arena at a time — **zero Arena conflict** between watchfaces and picker!
+- `0x71–0x73`: **Custom Keys (3x3) 1:1 slots** (`0x71 BG_KEYS` optional full-screen `RGB565` LZ4 backdrop with auto frosted-glass blur when `backdrop-filter: blur()` is used; `0x72 KB_KEYCAP_ALT` & `0x73 KB_KEYCAP_ALT2` extra XIP `RGB565A8` keycap variants paired with primary `0x4B KB_KEYCAP_EMPTY`, zero SDRAM Arena overhead).
 
 ---
 
@@ -57,7 +58,7 @@ All structs are little-endian with 4-byte natural alignment and zero padding hol
 - **XIP (Zero Arena Cost)**: Uncompressed small assets (most nav/app/media icons) and all 12 `lv_binfont` binaries are read directly from Flash XIP and consume **0 bytes** of SDRAM Arena.
 - **Two-Segment SDRAM Arena**: Only LZ4-compressed assets occupy Arena when decompressed:
   1. **Shell Resident Segment** (`THEME_ASSET_FLAG_RESIDENT_SDRAM`): `BG_GLOBAL`, `BG_STATUS_BAR`, `BG_NAV_BAR` stay resident across all pages.
-  2. **Page Transient Segment**: The single heaviest page group (`home_docked`, `home_hub`, `keyboard`, `media`, `apps_p1`, `apps_p2`, `brightness`, `performance`, `lighting`, `lighting_settings`, `settings`, `knob`, `touchpad`, `todo_empty`, `muyu`, or a single Clock4 slot `clock_cat` / `clock_round` / `clock_dome` / `clock_flip` / `clock_thumbs`) is decoded on page entry.
+  2. **Page Transient Segment**: The single heaviest page group (`home_docked`, `home_hub`, `keyboard`, `media`, `apps_p1`, `apps_p2`, `brightness`, `performance`, `lighting`, `lighting_settings`, `settings`, `knob`, `keys`, `touchpad`, `todo_empty`, `muyu`, or a single Clock4 slot `clock_cat` / `clock_round` / `clock_dome` / `clock_flip` / `clock_thumbs`) is decoded on page entry.
 
 ---
 
@@ -78,7 +79,7 @@ Always design with the **`540x540` multiplier (`1.266x` pixel count)** in mind:
 ### What Triggers Automatic Packer Downgrades?
 If `total_size > 3.375 MiB` or `arena_peak > 1,408 KiB`, `html_generic_packer.py` automatically converges in this exact order:
 1. Disables background Floyd-Steinberg dithering (improves LZ4 compression sharply).
-2. Drops lower-priority large bitmaps one by one, falling back to vector/solid fill: `TOUCHPAD_BG` -> `BG_KNOB` -> `BG_MUYU` -> `BG_APPS_HEADER` -> `BG_MEDIA` -> `BG_KEYBOARD` -> `BG_GLOBAL`.
+2. Drops lower-priority large bitmaps one by one, falling back to vector/solid fill: `BG_KNOB` -> `BG_MUYU` -> `BG_KEYS` -> `TOUCHPAD_BG` -> `BG_LIGHTING_SETTINGS` -> `BG_APPS_HEADER` -> `BG_MEDIA` -> `BG_KEYBOARD` -> `BG_GLOBAL`.
 
 ---
 
@@ -89,5 +90,5 @@ If `total_size > 3.375 MiB` or `arena_peak > 1,408 KiB`, `html_generic_packer.py
 - **Avoid photographic film-grain noise across whole screens or watchface backgrounds**: Random pixel noise destroys LZ4 compression ratios and inflates Flash size by 3x–5x. Use clean color blocks, vector SVG patterns, or smooth gradients instead.
 - **Beware RGB565 banding on dark gradients**: 5-6-5 color depth has only 32 steps for red/blue and 64 for green. Subtle near-black gradients (e.g., `#0c0e14` to `#141822`) can band visibly—use cleaner solid dark tones, higher-contrast color steps, or crisp geometric dividers.
 - **Keep local `assets/` lean**: Target `< 500 KiB` per individual source image and `< 2 MiB` total across `BEAST-HUB-V6.2/assets/` (`scripts/lint_and_preview.py` warns above these thresholds).
-- **Real-world telemetry across all 20 official WLKB `.theme` builds (with all 5 Clock4 slots embedded)**:
-  - `480x480` / `540x540`: Flash `816 KiB–2.20 MiB` (`23.6%–65.1%` of the `3.375 MiB` slot), Arena `354–1,250 KiB` (`25%–89%`).
+- **Real-world telemetry across all 20 official WLKB `.theme` builds (with Custom Keys 1:1 & all 5 Clock4 slots embedded)**:
+  - `480x480` / `540x540`: Flash `938 KiB–2.49 MiB` (`27.1%–72.1%` of the `3.375 MiB` slot), Arena `498–1,255 KiB` (`35%–89%`).

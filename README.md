@@ -7,7 +7,7 @@
 
 Official open-source **Agent Skill** repository for designing, previewing, visually critiquing, and validating custom LCD screen themes and **4-slot freeform watchfaces (`WFCE v1`)** for the **WLKB BEAST 80 HUB** detachable square display (`BEAST-HUB-V6.2`, `480x480` & `540x540`).
 
-Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-A** theme package — including all UI screens and 4 custom watchfaces (`clock_faces.json`) — ready for one-click compilation, 18-page + 4-clock interactive simulation, and USB flashing via **`HubThemeStudio.exe`**.
+Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-A** theme package — including all UI screens (plus Custom Keys 3x3, Volume Knob, and Wooden Fish) and 4 custom watchfaces (`clock_faces.json`) — ready for one-click compilation, 19-page + 4-clock interactive simulation, and USB flashing via **`HubThemeStudio.exe`**.
 
 ---
 
@@ -28,13 +28,13 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
        ▼
   4. scripts/lint_and_preview.py ──► Static Audit + Triple Contact Sheets:
        │                              • preview/preview_6pages.png    (6 core UI screens)
-       │                              • preview/preview_knob_muyu.png (Volume Knob + Muyu Rest/Hit)
+       │                              • preview/preview_knob_muyu.png (2x2 Knob + Custom Keys + Muyu)
        │                              • preview/preview_4clocks.png   (4 custom watchfaces @ 10:10:36)
        ▼
   5. Multimodal Visual Self-Critique Loop (inspect all 3 contact sheets -> fix -> re-lint)
        │
        ▼
-  6. HubThemeStudio.exe ──► <slug>_480.theme + <slug>_540.theme ──► 18-Page/4-Clock Sim & USB Flash
+  6. HubThemeStudio.exe ──► <slug>_480.theme + <slug>_540.theme ──► 19-Page/4-Clock Sim & USB Flash
 ```
 
 ### Key Features
@@ -43,7 +43,7 @@ Turn a natural-language aesthetic prompt into a complete, 100% offline **Format-
 - **Full 4-Slot Freeform Watchfaces (`WFCE v1` + `CLPK`)**: Configure up to 4 independent watchface slots (`0x6C..0x6F`) in `clock_faces.json` with 7 declarative widgets, 15 live data sources, vector analog hands, auto-baked bitmap digits, gradients, and custom picker titles (`0x70 THUMBS`) — or mix in factory interactive Cat / 3D Flip faces.
 - **Self-Contained Starter & Zero-Dependency Tooling**: Includes the decoupled `v62-starter` runtime (`window.BEAST_SKIN` including `clockRoundMarkup`, `knobCapMarkup`, `knobIndicatorMarkup`, and 3-frame `muyuFrame`) plus Python 3.9+ stdlib-only scaffolding (`init_theme.py`) and browser-backed triple contact-sheet preview/linter (`lint_and_preview.py`).
 - **Anti-AI-Slop Quality Gate**: Requires an explicit Design Concept Card before writing CSS and mandates visual self-critique passes on `preview/preview_6pages.png`, `preview/preview_knob_muyu.png`, and `preview/preview_4clocks.png`.
-- **Hardware-Grounded Reference Docs**: Progressive-disclosure guides capture the exact `HubThemeStudio.exe` DOM selectors, **`3.375 MiB`** Flash slot limit, `1,408 KiB` SDRAM Arena math, **`113`** logical asset slots (`0x00..0x70`), 12 XIP `lv_binfont` font slots, full `WFCE v1` watchface reference, and palettes distilled from all 10 official WLKB themes.
+- **Hardware-Grounded Reference Docs**: Progressive-disclosure guides capture the exact `HubThemeStudio.exe` DOM selectors, **`3.375 MiB`** Flash slot limit, `1,408 KiB` SDRAM Arena math, **`116`** logical asset slots (`0x00..0x73`, including Custom Keys 1:1 `0x4B/0x71..0x73`), 12 XIP `lv_binfont` font slots, full `WFCE v1` watchface reference, and palettes distilled from all 10 official WLKB themes.
 
 ---
 
@@ -80,7 +80,7 @@ For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command gl
 
 - **Python 3.9+** (100% standard library — zero pip packages required for scaffolding, static linting, or CDP contact-sheet stitching).
 - **Local Chromium Browser** (Microsoft Edge pre-installed on Windows, or Google Chrome) for rendering `preview_6pages.png`, `preview_knob_muyu.png`, and `preview_4clocks.png`.
-- **`HubThemeStudio.exe`** (all-in-one WLKB desktop workbench: theme compiler + 18-page & 4-clock interactive simulator + one-click USB flasher).
+- **`HubThemeStudio.exe`** (all-in-one WLKB desktop workbench: theme compiler + 19-page & 4-clock interactive simulator + one-click USB flasher).
 
 ---
 
@@ -101,7 +101,7 @@ For **Google Antigravity** (enables direct `/beast80-hub-theme` slash command gl
 3. **Compile, simulate & flash in `HubThemeStudio.exe`**:
    - Open **`HubThemeStudio.exe`**.
    - Select `./my-themes/BEAST-HUB-V6.2-braun-putty` (or its `theme.json`).
-   - Pick `480x480` and/or `540x540`, click **Pack**, test all 18 UI pages + 4 watchfaces & picker inside the live simulator, verify Flash (`<= 3.375 MiB`) and SDRAM Arena (`<= 1,408 KiB`), and flash to External Slot A or Slot B over USB.
+   - Pick `480x480` and/or `540x540`, click **Pack**, test all 19 UI pages (including Custom Keys 3x3) + 4 watchfaces & picker inside the live simulator, verify Flash (`<= 3.375 MiB`) and SDRAM Arena (`<= 1,408 KiB`), and flash to External Slot A or Slot B over USB.
 
 ---
 
@@ -115,7 +115,7 @@ BEAST-HUB-V6.2-<slug>/
 ├── clock_faces.json              # Optional 4-slot freeform watchface spec (beast-hub-clock-faces/v1)
 ├── preview/
 │   ├── preview_6pages.png        # 6-page UI contact sheet for visual QA
-│   ├── preview_knob_muyu.png     # 3-tile Volume Knob + Muyu (Rest / Hit) alignment contact sheet
+│   ├── preview_knob_muyu.png     # 2x2 Volume Knob + Custom Keys (3x3) + Muyu (Rest / Hit) sheet
 │   └── preview_4clocks.png       # 2x2 4-watchface contact sheet (@ 10:10:36) when clock_faces.json exists
 └── BEAST-HUB-V6.2/
     ├── index.html                # <html data-look="<slug>">
@@ -170,10 +170,10 @@ BEAST-HUB-V6.2-<slug>/
 | Specification | Value |
 | :--- | :--- |
 | Display Canvas | `480 x 480 px` design space (`58.3 x 58.3 mm` IPS LCD), auto-scaled to `540 x 540 px` |
-| Binary Format | `THPK` v1 (`HubThemeHeader 96 B`, `HubThemeTokens 160 B`, `HubThemeLayout 200 B`, `HubThemeLayoutExt 384 B`) |
+| Binary Format | `THPK` v1 (`HubThemeHeader 96 B`, `HubThemeTokens 160 B`, `HubThemeLayout 200 B`, `HubThemeLayoutExt 396 B`) |
 | Flash Slot Limit | **`3.375 MiB`** (`3,538,944 B` / `0x00360000`) per external slot (Slot A / Slot B), dual IEEE 802.3 CRC32 |
 | SDRAM Arena Limit | `1,408 KiB` (`1,441,792 B`) two-segment static linear arena (`shell_resident + max(page_transient)`) |
-| Logical Assets & Fonts | Up to **`113`** logical asset slots (`0x00..0x70`, including `0x6C..0x70` Clock4 `WFCE v1`/`CLPK` + `THUMBS`) & `12` XIP `lv_binfont` slots |
+| Logical Assets & Fonts | Up to **`116`** logical asset slots (`0x00..0x73`, including `0x6C..0x70` Clock4 `WFCE v1`/`CLPK` + `THUMBS` and `0x71..0x73` Custom Keys 1:1) & `12` XIP `lv_binfont` slots |
 | Network Policy | **100% offline** — external `http://` and `https://` URLs are forbidden |
 
 ---
@@ -195,7 +195,7 @@ wlkb-beast80-hub-skills/
 │       ├── SKILL.md                    # Core workflow, Design Concept Card, Watchfaces & Visual QA Loop
 │       ├── references/
 │       │   ├── dom-contract.md         # Probed selectors, slicing rules & structural heuristics
-│       │   ├── firmware-limits.md      # Flash/SDRAM dual gates, 113 slots & RGB565/LZ4 math
+│       │   ├── firmware-limits.md      # Flash/SDRAM dual gates, 116 slots & RGB565/LZ4 math
 │       │   ├── style-archetypes.md     # Verified palettes & geometry from all 10 official WLKB themes
 │       │   ├── art-and-fonts.md        # window.BEAST_SKIN API, SVG sizing & 12-slot offline fonts
 │       │   └── watchfaces.md           # 4-slot freeform WFCE v1 watchface guide, schema & 4 JSON templates
@@ -203,7 +203,7 @@ wlkb-beast80-hub-skills/
 │       │   └── v62-starter/            # Clean, decoupled BEAST-HUB-V6.2 Format-A starter template
 │       └── scripts/
 │           ├── init_theme.py           # Zero-dependency Format-A theme & clock_faces.json scaffolder
-│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page, knob/muyu & 4-clock preview generator
+│           └── lint_and_preview.py     # Offline linter + headless Chromium 6-page, knob/keys/muyu & 4-clock preview generator
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md

@@ -54,3 +54,27 @@
   background: var(--bg-screen);
 }
 */
+
+/* --- 8. Custom Keys 3x3 Expansion Page (.screen[data-page="keys"]) --- */
+/*
+ * HubThemeStudio.exe slices 1..3 distinct keycap sprites (0x4B / 0x72 / 0x73, XIP)
+ * plus optional BG_KEYS (0x71, with automatic frosted-glass blur synthesis when
+ * backdrop-filter: blur(...) is used) and auto-detects inverse text & bottom-deco lift.
+ * Keep keycap drop-shadows <= 6px so nothing clips outside the 134x91 tile slot.
+ *
+ * Example A — 3-column colorway:
+ * .screen[data-page="keys"] .virtual-key:nth-child(3n+1) { background: var(--bg-card); }
+ * .screen[data-page="keys"] .virtual-key:nth-child(3n+2) { background: var(--bg-card-2); }
+ * .screen[data-page="keys"] .virtual-key:nth-child(3n)   { background: var(--bg-wash); }
+ *
+ * Example B — Diagonal dark accent keys + center bottom ornament:
+ * .screen[data-page="keys"] .virtual-key:is(:nth-child(1), :nth-child(5), :nth-child(9)) {
+ *   background: var(--accent);
+ *   color: var(--fg-on-accent);
+ * }
+ * .screen[data-page="keys"] .virtual-key:nth-child(5) { padding-bottom: 14px; }
+ * .screen[data-page="keys"] .virtual-key:nth-child(5)::after {
+ *   content: ""; position: absolute; left: 50%; bottom: 10px; width: 18px; height: 18px;
+ *   transform: translateX(-50%); background: url("../assets/key-emblem.svg") center/contain no-repeat;
+ * }
+ */

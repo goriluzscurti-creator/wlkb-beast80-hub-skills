@@ -1,8 +1,8 @@
 ---
 name: beast80-hub-theme
-description: Creates, customizes, visually audits, and validates Format-A HTML/CSS/SVG screen themes and 4-slot freeform WFCE v1 watchfaces (clock_faces.json) for the WLKB BEAST 80 HUB 480x480 / 540x540 square LCD display (BEAST-HUB-V6.2 architecture), ready for one-click compilation, 18-page + 4-clock simulation, and USB flashing in HubThemeStudio.exe. Use whenever the user asks to design, generate, restyle, adapt, preview, or lint a BEAST 80 HUB screen theme, keyboard LCD skin, custom 4-slot watchface pack, custom V6.2 UI look, or Format-A theme bundle. Do not use for embedded C or LVGL firmware editing, STM32/RTOS debugging, USB HID flashing protocols, generic web apps, or non-WLKB keyboard displays.
+description: Creates, customizes, visually audits, and validates Format-A HTML/CSS/SVG screen themes and 4-slot freeform WFCE v1 watchfaces (clock_faces.json) for the WLKB BEAST 80 HUB 480x480 / 540x540 square LCD display (BEAST-HUB-V6.2 architecture), ready for one-click compilation, 19-page + 4-clock simulation, and USB flashing in HubThemeStudio.exe. Use whenever the user asks to design, generate, restyle, adapt, preview, or lint a BEAST 80 HUB screen theme, keyboard LCD skin, custom 4-slot watchface pack, custom V6.2 UI look, or Format-A theme bundle. Do not use for embedded C or LVGL firmware editing, STM32/RTOS debugging, USB HID flashing protocols, generic web apps, or non-WLKB keyboard displays.
 license: MIT
-compatibility: Works with Claude Code, Cursor, OpenAI Codex, Antigravity, Gemini CLI, and OpenCode. Requires Python 3.9+ (stdlib only) for scaffolding/linting and a local Chromium browser (Microsoft Edge or Google Chrome) for 6-page + knob/muyu + 4-clock headless preview rendering.
+compatibility: Works with Claude Code, Cursor, OpenAI Codex, Antigravity, Gemini CLI, and OpenCode. Requires Python 3.9+ (stdlib only) for scaffolding/linting and a local Chromium browser (Microsoft Edge or Google Chrome) for 6-page + knob/keys/muyu + 4-clock headless preview rendering.
 metadata:
   author: "WLKB"
   version: "6.2.0"
@@ -14,7 +14,7 @@ metadata:
 
 Design, scaffold, visually self-critique, and validate production-ready screen themes **plus 4-slot freeform watchfaces** for the **WLKB BEAST 80 HUB** detachable square IPS LCD (`58.3 x 58.3 mm`, `480 x 480 px` logical design space, auto-scaled to `540 x 540 px` at compile/render time).
 
-Every theme produced by this skill follows **Format-A**: an offline, self-contained bundle whose core V6.2 interactive runtime stays frozen while all visual identity lives in `theme.json`, `clock_faces.json`, `BEAST-HUB-V6.2/skin/`, and `BEAST-HUB-V6.2/assets/`. **`HubThemeStudio.exe`** compiles Format-A directories directly into `<slug>_480.theme` / `<slug>_540.theme`, simulates all 18 UI pages + 4 watchfaces & picker interactively, and flashes over USB in one click.
+Every theme produced by this skill follows **Format-A**: an offline, self-contained bundle whose core V6.2 interactive runtime stays frozen while all visual identity lives in `theme.json`, `clock_faces.json`, `BEAST-HUB-V6.2/skin/`, and `BEAST-HUB-V6.2/assets/`. **`HubThemeStudio.exe`** compiles Format-A directories directly into `<slug>_480.theme` / `<slug>_540.theme`, simulates all 19 UI pages (including Custom Keys 3x3) + 4 watchfaces & picker interactively, and flashes over USB in one click.
 
 ---
 
@@ -24,7 +24,7 @@ Do not guess hardware budgets, probed DOM selectors, icon hooks, or watchface wi
 
 - **Before choosing a color palette, surface metaphor, or layout archetype**, read `references/style-archetypes.md` (verified hex palettes, border weights, nav styles, and control shapes distilled from all 10 official WLKB themes).
 - **Before editing `skin/overrides.css` or styling specific page widgets**, read `references/dom-contract.md` (exact DOM selectors probed by `HubThemeStudio.exe`, static-vs-dynamic slicing rules, and structural auto-detection heuristics).
-- **Before adding raster textures, gradients, watchface backgrounds, or custom fonts—or when trimming package size**, read `references/firmware-limits.md` (`3.375 MiB` Flash slot cap, `1,408 KiB` SDRAM Arena math, `113` logical asset slots `0x00..0x70`, Clock4 `WFCE v1`/`CLPK` + `THUMBS`, and RGB565/LZ4 tradeoffs).
+- **Before adding raster textures, gradients, watchface backgrounds, or custom fonts—or when trimming package size**, read `references/firmware-limits.md` (`3.375 MiB` Flash slot cap, `1,408 KiB` SDRAM Arena math, `116` logical asset slots `0x00..0x73`, `396 B` `LayoutExt`, Clock4 `WFCE v1`/`CLPK` + `THUMBS`, and RGB565/LZ4 tradeoffs).
 - **Before authoring custom SVG icons, hero illustrations, album art, volume knob caps/pointers, 3-frame wooden fish (Muyu), `.clock-art.round`, or bundling `.ttf`/`.otf` fonts**, read `references/art-and-fonts.md` (`window.BEAST_SKIN` API, knob/muyu alignment laws, icon bounds, and 12-slot offline XIP `lv_binfont` baking rules).
 - **Before authoring `clock_faces.json` (Pass D — 4-slot freeform watchfaces)**, read `references/watchfaces.md` (exact `beast-hub-clock-faces/v1` schema, 4-slot mapping `0x6C..0x6F` + `0x70 THUMBS`, all 7 `WFCE v1` widgets, all 15 live data sources, 4 ready-to-use JSON templates, and anti-overlap / `<= 900 KiB` Flash rules).
 
@@ -64,7 +64,7 @@ DESIGN CONCEPT CARD
   - Borders & Radii: <0px soft | 1px crisp | 2px hard-ink>, card <N>px, btn <N>px, tile <N>px
   - App Tiles: uniform | checker | palette (or borderless)   |   Settings Rows: cards | flat
 - Typography & Icon Voice: <rounded geometric / condensed tech / pixel mono / editorial display + SVG stroke/fill language>
-- Volume Knob & Wooden Fish (Muyu): <e.g., brushed aluminum CSS tokens + central emblem <=62% / 3-frame inline SVG fish or factory fallback>
+- Volume Knob, Custom Keys (3x3) & Wooden Fish (Muyu): <e.g., brushed knob + 3-column or diagonal inverse keycaps (1..3 variants, optional corner/bottom micro-deco) + 3-frame inline SVG fish or factory fallback>
 - 4-Watchface Suite (`clock_faces.json`):
   - Slot 0 (`0x6C`): <e.g., WFCE illustrated/classic analog dial — or factory CLPK cat if requested>
   - Slot 1 (`0x6D`): <e.g., WFCE bold typographic large-digit face>
@@ -100,7 +100,7 @@ BEAST-HUB-V6.2-<slug>/
 ├── clock_faces.json              # 4-slot freeform WFCE v1 watchface manifest
 ├── preview/
 │   ├── preview_6pages.png        # 6-page UI contact sheet (lint_and_preview.py)
-│   ├── preview_knob_muyu.png     # 3-tile Volume Knob + Muyu Rest/Hit sheet (lint_and_preview.py)
+│   ├── preview_knob_muyu.png     # 2x2 Volume Knob + Custom Keys (3x3) + Muyu Rest/Hit sheet
 │   └── preview_4clocks.png       # 2x2 4-watchface contact sheet @ 10:10:36 (lint_and_preview.py)
 └── BEAST-HUB-V6.2/
     ├── index.html                # <html data-look="<slug>">
@@ -166,6 +166,7 @@ Read `references/dom-contract.md` before writing custom selectors, and scope eve
 - **Square retro/pixel controls**: Set `.toggle` border-radius `< height * 0.36`, style `.toggle::after` square with `2px` border, and set `"switch_shape": "square"` + `"slider_shape": "square"`.
 - **Checkered or 4-color palette tiles**: Style `.screen[data-page="apps"] .app-tile:nth-child(...)` and set `"tile_pattern": "checker"` or `"palette"`.
 - **Volume Knob & Muyu material styling**: Restyle `.screen .u463` using `--well`, `--rim`, `--edge`, `--ridge`, `--groove`, `--cap`, `--glint`, `--ux-accent` (and `.screen .muyu-page[data-muyu-theme]` tokens `--m-bg`, `--m-surface`, `--m-accent`, etc.) so both subpages match your theme palette.
+- **Custom Keys 3x3 page (`.screen[data-page="keys"]`)**: Design cohesive 1:1 keycaps using **1–3 distinct visual variants** (e.g., uniform with corner ornament, 3-column palette, or diagonal inverse-color keys + center ornament). `HubThemeStudio.exe` automatically clusters the 9 `.virtual-key` buttons into `0x4B / 0x72 / 0x73` (XIP), detects inverse text (`--fg-on-accent` vs `--fg-primary`), preserves `::before`/`::after` corner or bottom ornaments (use `padding-bottom` on bottom-ornament keys so firmware auto-lifts the label), and synthesizes frosted blur onto `BG_KEYS (0x71)` when `backdrop-filter: blur(...)` is used. Keep keycap shadows `<= 6px` so nothing clips outside the `134x91` tile, and never depend on the top-right HTML edit button (firmware triggers host-configured shortcuts directly).
 - **Hero & multi-language hygiene**: Keep `.caption`, `.profile-name`, and `.micro` over clean space or a contrast scrim; leave horizontal room inside `.profiles button`, `.segmented button`, `.quick`, and `.setting-row` for EN/RU/JA/KO/ZH labels.
 
 ```css
@@ -215,9 +216,10 @@ Never hand off a theme before running the automated validator and visually inspe
    - **Apps**: All 9 page-1 tiles evenly aligned; bold centered SVG icons; legible pagination. (Also verify CSS/icon coverage for Apps Page 2 `todo`/`muyu`/`clock` and Lighting Tab 0 FX controls.)
    - **Lighting**: Back button, tabs, lamp diagram, zone buttons, and sleep dropdown distinct with unmistakable active states.
    - **Settings**: Row labels and right-hand pill/dropdown controls aligned and high-contrast.
-4. **Visually inspect `preview/preview_knob_muyu.png` (Volume Knob & Muyu 3-Tile Checklist)**:
+4. **Visually inspect `preview/preview_knob_muyu.png` (2x2 Knob, Custom Keys & Muyu Checklist)**:
    - **`01 · KNOB`**: Center emblem stays `<= 62%` of knob diameter; outer `68%–88%` track is clean and high-contrast; exactly one rotating pointer is visible (zero double-pointer ghosting or baked fake pointer); crisp bezel and zero clipping.
-   - **`02 · MUYU (REST)` vs `03 · MUYU (HIT)`**: Compare side-by-side — both frames share the exact same center of mass and transparent footprint (zero horizontal/vertical jumping between rest and hit), clean in-place squash/contact, and zero opaque backdrop box or broken-image icon.
+   - **`02 · CUSTOM KEYS (3×3)`**: All 9 `.virtual-key` caps follow your theme metaphor (not stock dark metallic keycaps), stay within `1–3` distinct keycap styles, keep crisp label contrast (inverse keys match `--fg-on-accent`), avoid text overlapping any bottom/corner `::before`/`::after` emblem, and keep shadows `<= 6px`.
+   - **`03 · MUYU (REST)` vs `04 · MUYU (HIT)`**: Compare side-by-side — both frames share the exact same center of mass and transparent footprint (zero horizontal/vertical jumping between rest and hit), clean in-place squash/contact, and zero opaque backdrop box or broken-image icon.
 5. **Visually inspect `preview/preview_4clocks.png` (4-Watchface Checklist @ `10:10:36`)**:
    - **Dial Balance & Pivots**: Are analog hand pivots centered cleanly beneath the axle cap? Do hands avoid colliding with date/battery pills at `10:10:36`?
    - **Legibility & Contrast**: Do large `img_digits`, `text_label` dates, and `arc_progress` tracks pop crisply against `bg_color`/`bg_image` at `58.3 mm` wrist scale (and still read clearly shrunk to `148x148` picker thumbnails)?
@@ -231,10 +233,10 @@ Deliver a concise handoff summary containing:
 1. **Output path**: `BEAST-HUB-V6.2-<slug>/` (including `theme.json`, `clock_faces.json`, `preview/preview_6pages.png`, `preview/preview_knob_muyu.png`, `preview/preview_4clocks.png`, and `BEAST-HUB-V6.2/`).
 2. **Design & verification summary**: Final 5-color palette, `theme.json` hints, 4 watchface slot summaries (`mode`, title, visual style), bundled icons/fonts, and `lint_and_preview.py` pass confirmation (`0 errors`).
 3. **Compilation, simulation & flashing steps for the user**:
-   - Launch **`HubThemeStudio.exe`** on Windows (all-in-one theme compiler, 18-page + 4-clock simulator, and USB flasher).
+   - Launch **`HubThemeStudio.exe`** on Windows (all-in-one theme compiler, 19-page + 4-clock simulator, and USB flasher).
    - Select `BEAST-HUB-V6.2-<slug>` (or its `theme.json` / `BEAST-HUB-V6.2/index.html`).
-   - Pick target resolutions (`480x480`, `540x540`, or both) and click **Pack** to compile `<slug>_480.theme` and `<slug>_540.theme` (including all 5 Clock4 LZ4 slots `0x6C..0x70`).
-   - Test all 18 UI pages plus all 4 watchfaces and the 2x2 clock picker inside the interactive simulator, verify Flash usage (`<= 3.375 MiB`) and SDRAM Arena peak (`<= 1,408 KiB`), then flash directly to External Slot A or Slot B via one-click USB flashing.
+   - Pick target resolutions (`480x480`, `540x540`, or both) and click **Pack** to compile `<slug>_480.theme` and `<slug>_540.theme` (including Custom Keys 3x3 keycaps `0x4B/0x72/0x73` + optional `BG_KEYS 0x71` and all 5 Clock4 LZ4 slots `0x6C..0x70`).
+   - Test all 19 UI pages (including Custom Keys 3x3) plus all 4 watchfaces and the 2x2 clock picker inside the interactive simulator, verify Flash usage (`<= 3.375 MiB`) and SDRAM Arena peak (`<= 1,408 KiB`), then flash directly to External Slot A or Slot B via one-click USB flashing.
 
 ---
 

@@ -18,8 +18,8 @@ Browser checks (default when --no-browser is omitted; uses local Chrome/Edge via
     home, keyboard, media, apps, lighting (tab 1), settings
   - Fails on any uncaught JS exception, console error, or missing required DOM selector
   - Stitches labeled 2x3 UI contact sheet (preview/preview_6pages.png) at 1:1 native pixels
-  - Captures Volume Knob + Electronic Wooden Fish (Rest & Hit) and stitches labeled 1x3
-    contact sheet (preview/preview_knob_muyu.png) at 1:1 native pixels
+  - Captures Volume Knob + Custom Keys (3x3) + Electronic Wooden Fish (Rest & Hit) and
+    stitches labeled 2x2 contact sheet (preview/preview_knob_muyu.png) at 1:1 native pixels
   - When clock_faces.json is present, renders all 4 watchface slots at 10:10:36 (supporting
     all 7 WFCE v1 widgets, html_round live capture, clpk/file badges) and stitches labeled
     2x2 watchface contact sheet (preview/preview_4clocks.png) at 1:1 native pixels
@@ -2422,7 +2422,7 @@ def run_browser_checks(
                     "runtime_errors": rt_errors,
                 }
 
-            # Capture 3-tile Volume Knob + Muyu (Rest / Hit) preview in the same CDP session
+            # Capture 2x2 Volume Knob + Custom Keys (3x3) + Muyu (Rest / Hit) preview in the same CDP session
             if out_knob_muyu_preview is not None:
                 # Tile 1: 01 · KNOB
                 try:
@@ -2468,7 +2468,58 @@ def run_browser_checks(
                     errors.append(f"[knob] Failed to render state: {exc}")
                     knob_muyu_results["knob"] = {"ok": False, "error": str(exc)}
 
-                # Tile 2 & 3: 02 · MUYU (REST) and 03 · MUYU (HIT)
+                # Tile 2: 02 · CUSTOM KEYS (3x3)
+                try:
+                    session.eval_js(
+                        "(() => {"
+                        "state.history = [];"
+                        "state.page = 'keys'; state.section = 'apps'; state.mode = 'docked';"
+                        "render();"
+                        "if (typeof endKeyboardEntry === 'function') endKeyboardEntry();"
+                        "return 1;"
+                        "})()"
+                    )
+                    session.wait_settled()
+                    keys_rt_errors = session.drain_runtime_errors()
+                    for err in keys_rt_errors:
+                        errors.append(f"[keys] {err}")
+                    keys_probe = session.eval_js(
+                        "((sels) => {"
+                        "const missing = [], collapsed = [];"
+                        "for (const s of sels) {"
+                        "  const el = document.querySelector(s);"
+                        "  if (!el) { missing.push(s); continue; }"
+                        "  const r = el.getBoundingClientRect();"
+                        "  if (r.width <= 0 || r.height <= 0) collapsed.push(s);"
+                        "}"
+                        "return {"
+                        "  missing, collapsed,"
+                        "  keyCount: document.querySelectorAll('#live .custom-key-grid .virtual-key, #live .virtual-key').length"
+                        "};"
+                        "})(['#live', '.expansion-page', '.custom-key-grid', '.virtual-key'])"
+                    ) or {}
+                    ky_missing = keys_probe.get("missing") or []
+                    ky_collapsed = keys_probe.get("collapsed") or []
+                    ky_count = int(keys_probe.get("keyCount", 0))
+                    for sel in ky_missing:
+                        errors.append(f"[keys] Missing required DOM selector: {sel}")
+                    for sel in ky_collapsed:
+                        errors.append(f"[keys] Required DOM selector has zero size: {sel}")
+                    if ky_count < 9:
+                        errors.append(f"[keys] Expected 9 .virtual-key buttons inside .custom-key-grid, found {ky_count}.")
+                    knob_muyu_tiles.append(("02 · CUSTOM KEYS (3×3)", session.screenshot_b64(480, 480)))
+                    knob_muyu_results["keys"] = {
+                        "ok": (not keys_rt_errors and not ky_missing and not ky_collapsed and ky_count >= 9),
+                        "key_count": ky_count,
+                        "missing_selectors": ky_missing,
+                        "collapsed_selectors": ky_collapsed,
+                        "runtime_errors": keys_rt_errors,
+                    }
+                except Exception as exc:
+                    errors.append(f"[keys] Failed to render state: {exc}")
+                    knob_muyu_results["keys"] = {"ok": False, "error": str(exc)}
+
+                # Tile 3 & 4: 03 · MUYU (REST) and 04 · MUYU (HIT)
                 try:
                     manifest_js = json.dumps(muyu_preview_manifest)
                     session.eval_js(
@@ -2520,9 +2571,9 @@ def run_browser_checks(
                         errors.append(
                             f"[muyu] Expected 3 frame layers inside .muyu-frames, found {muyu_probe.get('frameCount', 0)}."
                         )
-                    knob_muyu_tiles.append(("02 · MUYU (REST)", session.screenshot_b64(480, 480)))
+                    knob_muyu_tiles.append(("03 · MUYU (REST)", session.screenshot_b64(480, 480)))
 
-                    # Tile 3: force frame index 2 (hit) visible with opacity:1, all others opacity:0
+                    # Tile 4: force frame index 2 (hit) visible with opacity:1, all others opacity:0
                     session.eval_js(
                         "(() => {"
                         "const frames = document.querySelectorAll('#live .muyu-frames > *');"
@@ -2537,7 +2588,7 @@ def run_browser_checks(
                     muyu_hit_errors = session.drain_runtime_errors()
                     for err in muyu_hit_errors:
                         errors.append(f"[muyu-hit] {err}")
-                    knob_muyu_tiles.append(("03 · MUYU (HIT)", session.screenshot_b64(480, 480)))
+                    knob_muyu_tiles.append(("04 · MUYU (HIT)", session.screenshot_b64(480, 480)))
 
                     knob_muyu_results["muyu"] = {
                         "ok": (
@@ -2593,14 +2644,14 @@ def run_browser_checks(
                 )
                 preview_saved = str(out_preview)
 
-            if len(knob_muyu_tiles) == 3 and out_knob_muyu_preview is not None:
+            if len(knob_muyu_tiles) == 4 and out_knob_muyu_preview is not None:
                 _stitch_contact_sheet(
                     session,
                     knob_muyu_tiles,
-                    title=f"BEAST HUB V6.2 · {title} · Knob & Muyu",
-                    subtitle=f"slug={slug} · 3-tile 480×480 preview (Knob + Muyu Rest / Hit alignment)",
-                    cols=3,
-                    rows=1,
+                    title=f"BEAST HUB V6.2 · {title} · Knob, Keys & Muyu",
+                    subtitle=f"slug={slug} · 2×2 480×480 preview (Knob / Custom Keys / Muyu Rest & Hit)",
+                    cols=2,
+                    rows=2,
                     out_path=out_knob_muyu_preview,
                 )
                 knob_muyu_preview_saved = str(out_knob_muyu_preview)

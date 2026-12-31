@@ -1,6 +1,6 @@
 # V6.2 DOM Contract & Packer Probing Reference
 
-`HubThemeStudio.exe` (`html_generic_packer.py`) compiles any Format-A `BEAST-HUB-V6.2` theme into firmware `.theme` binaries (and runs interactive 18-page + 4-clock simulation plus one-click USB flashing) by loading `BEAST-HUB-V6.2/index.html?view=screen` in headless Edge/Chrome at `480x480`, executing DOM/CSS probes across 6 core states, and slicing static backgrounds, transparent icon sprites, and optional watchfaces.
+`HubThemeStudio.exe` (`html_generic_packer.py`) compiles any Format-A `BEAST-HUB-V6.2` theme into firmware `.theme` binaries (and runs interactive 19-page + 4-clock simulation plus one-click USB flashing) by loading `BEAST-HUB-V6.2/index.html?view=screen` in headless Edge/Chrome at `480x480`, executing DOM/CSS probes across 6 core states, and slicing static backgrounds, transparent icon sprites, custom 3x3 keycaps, and optional watchfaces.
 
 Breaking any selector below causes missing tokens, mispositioned LVGL widgets, or empty icons on hardware.
 
@@ -31,6 +31,7 @@ Both `scripts/lint_and_preview.py` and `HubThemeStudio.exe` drive `state` throug
 | `settings` | `{page:"settings", section:"apps", mode:"docked"}` | Global background sample, setting rows (cards vs dividers), pill/select controls |
 | `touch` *(aux)* | `{page:"touch", section:"apps", mode:"docked"}` | Optional `TOUCHPAD_BG` from `.touch-area` (if non-flat texture) |
 | `knob` *(aux)* | `{page:"knob", section:"apps", mode:"docked"}` | Volume knob dial (`KNOB_BASE 0x4C`, optional `KNOB_INDICATOR 0x4E`, optional `BG_KNOB 0x0A`, `layout.knob_dial`) |
+| `keys` *(aux)* | `{page:"keys", section:"apps", mode:"docked"}` | Custom 3x3 keys (`KB_KEYCAP_EMPTY 0x4B`, `ALT 0x72`, `ALT2 0x73`, optional `BG_KEYS 0x71`, `keys_slot_style[9]`) |
 | `muyu` *(aux)* | `{page:"muyu", section:"apps", mode:"docked"}` | Electronic wooden fish (`MUYU_BODY 0x50`, `MUYU_MALLET 0x51`, `MUYU_HIT 0x6A`, optional `BG_MUYU 0x6B`) |
 | `clock` *(aux)* | `{page:"clock", section:"apps", mode:"docked"}` | Optional `.clock-art.round` HTML round-face slice (when customized) & `.clock-tools [data-back]` fallback |
 
@@ -64,11 +65,12 @@ For each selector below, the packer reads `getBoundingClientRect()` and `getComp
 - `.screen-title h2`, `.apps-grid`, `.app-tile` (12 exact `data-go` keys: P1 `album`, `lighting`, `performance`, `knob`, `touch`, `desktop`, `calculator`, `brightness`, `settings`; P2 `todo`, `muyu`, `clock`)
 - `.app-tile span`, `.app-tile svg|img|i`, `.app-pagination`, `.app-pagination button`, `.app-pagination span`
 
-### Lighting (`lighting` Tab 1 & Tab 0), Settings (`settings`), Knob (`knob`) & Muyu (`muyu`)
+### Lighting (`lighting` Tab 1 & Tab 0), Settings (`settings`), Knob (`knob`), Custom Keys (`keys`) & Muyu (`muyu`)
 - Lighting Tab 1: `.screen-title .back`, `.screen-title h2`, `.light-tabs`, `.light-tabs button.active`, `.light-tabs button:not(.active)`, `.lamp-diagram`, `.lamp-diagram i`, `.zone-options button` (`.active` / `:not(.active)`), `.lighting-row`, `.sleep-choice .select-trigger`
 - Lighting Tab 0: `.lighting-row`, `.light-slider`, `.color-entry`, `.color-entry i`
 - Settings: `.screen-title .back`, `.screen-title h2`, `.setting-row`, `.setting-row > span`, `.setting-row .pill`, `.setting-row .select-trigger`
 - Volume Knob (`knob`): `.u463`, `.u463-dial`, `.u463-well`, `.u463-kb`, `.u463-cap` (`knobCapMarkup()`), `.u463-ind` / `.u463-ind.custom-ind` (`knobIndicatorMarkup()`)
+- Custom Keys (`keys`): `.expansion-page`, `.expansion-page h2`, `.full-exit`, `.custom-key-grid`, `.custom-key-grid .virtual-key` (9 buttons, `<span>` label + optional `::before`/`::after` emblems), `.expansion-pager`
 - Wooden Fish (`muyu`): `.muyu-page`, `.muyu-header`, `.muyu-total`, `.muyu-character`, `.muyu-frames` (`data-custom-muyu="1"`), `.muyu-frames > .muyu-frame[data-frame="rest|swing|hit"]` (or `img`), `.muyu-themes`, `.muyu-actions`
 
 ---
@@ -95,6 +97,7 @@ When baking page backgrounds, the packer hides dynamic text/widgets so only stat
 | `DECO_LIGHT_DIAGRAM` | `.lamp-diagram` (bars hidden) | Falls back to an accent 4-point star if empty |
 | `TOUCHPAD_BG` | `touch` `.touch-area` (`.touch-dot` hidden) | Included only if non-flat texture (`stddev > 3.0`) |
 | `KNOB_BASE` (`0x4C`) / `KNOB_INDICATOR` (`0x4E`) / `BG_KNOB` (`0x0A`) | `knob` `.u463-dial`, `.u463-ind`, `.u463` | `.u463-dial` (hides `.u463-ind`/`.full-exit`/`.expansion-pager`, centered `280–360 px` square) -> `KNOB_BASE` + `layout.knob_dial`; custom `svg`/`img` in `.u463-ind` at `0deg` (`<= 36x44 px`) -> `KNOB_INDICATOR` (sprite mode, else crisp vector bar); non-flat or distinct `.u463` backdrop (`stddev > 3.0` or diff `> 12`) -> `BG_KNOB` |
+| `KB_KEYCAP_EMPTY` (`0x4B`) / `ALT` (`0x72`) / `ALT2` (`0x73`) / `BG_KEYS` (`0x71`) | `keys` `.custom-key-grid .virtual-key` & `.expansion-page` | Clusters 9 keycaps into `1–3` XIP `RGB565A8` sprites (`visibility:hidden` zero-shift capture with `<= 6px` symmetric shadow pad; hides label text while preserving `::before`/`::after` emblems); auto-encodes `keys_slot_style[9]` (variant + `INVERSE_TEXT` + `DECO_BOTTOM`), `keys_text_y_ofs`, `keys_deco_lift_px`; slices `BG_KEYS` (with auto 9-slot Gaussian blur for `backdrop-filter: blur()`) if distinct from `BG_GLOBAL`/flat screen |
 | `MUYU_BODY` (`0x50`) / `MALLET` (`0x51`) / `HIT` (`0x6A`) / `BG_MUYU` (`0x6B`) | `theme.json["muyu"]`, `assets/muyu/`, or `muyu` `.muyu-frames` | 3-tier priority (`theme.json["muyu"]` -> `assets/muyu/{rest,swing,hit}.{png,svg}` -> `muyuFrame()` via `.muyu-frames`); shared bbox fitted to `<= 260x220` (`rest`/`swing`/`hit`); non-flat `.muyu-page` backdrop or `muyu.bg` -> `BG_MUYU`; omitted falls back to factory 6-stage fish with theme chrome |
 | `CLOCK_CAT..CLOCK_THUMBS` (`0x6C–0x70`) | `clock_faces.json` (or `.clock-art.round` HTML override) | Compiled by `wfce_packer.py` per slot (`WFCE v1` or `CLPK`); `0x70 THUMBS` merges all 4 `148x148` thumbnails + optional `A8` titles (`references/watchfaces.md`) |
 

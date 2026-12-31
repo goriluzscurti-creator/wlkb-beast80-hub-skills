@@ -419,3 +419,58 @@
   background: var(--bg-wash);
   color: var(--accent);
 }
+
+/* Custom Keys (3x3 Expansion Page — .screen[data-page="keys"]) */
+.screen[data-page="keys"] .expansion-page {
+  background: var(--bg-screen);
+  color: var(--fg-primary);
+}
+.screen[data-page="keys"] .expansion-page h2 {
+  color: var(--fg-primary);
+}
+.screen[data-page="keys"] .full-exit {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-btn);
+  box-shadow: none;
+}
+.screen[data-page="keys"] .edit-key-button {
+  background: var(--bg-card);
+  color: var(--fg-dim);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-pill);
+}
+.screen[data-page="keys"] .virtual-key {
+  background: var(--bg-card);
+  color: var(--fg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-tile);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--border-color) 85%, transparent);
+}
+.screen[data-page="keys"] .virtual-key::before,
+.screen[data-page="keys"] .virtual-key::after {
+  content: none;
+}
+.screen[data-page="keys"] .virtual-key span {
+  color: inherit;
+  font-family: var(--font-num);
+  text-shadow: none;
+}
+.screen[data-page="keys"] .virtual-key small {
+  color: var(--fg-dim);
+  text-shadow: none;
+}
+.screen[data-page="keys"] .virtual-key:active,
+.screen[data-page="keys"] .virtual-key.pressed {
+  background: var(--bg-pressed);
+  color: var(--accent);
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.screen[data-page="keys"] .expansion-pager i {
+  background: color-mix(in srgb, var(--fg-dim) 45%, transparent);
+}
+.screen[data-page="keys"] .expansion-pager .active i {
+  background: var(--accent);
+}
